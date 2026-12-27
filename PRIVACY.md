@@ -1,0 +1,11 @@
+# Data flow and limits
+
+Northwake is a client. Your chosen provider operates the VPN. The project does not supply access accounts or proxy servers. A working connection indicator cannot prove an exit location, a privacy guarantee or the absence of DNS leaks.
+
+- Treat subscription URLs, QR codes and profiles as credentials. The app contacts your subscription endpoint to import and refresh servers. Requests can carry the user agent and, depending on settings, a device identifier. A provider may redirect updates.
+- The Mac app uses the login Keychain for subscription URLs where available. Its local store still contains server credentials. Protect local files and backups. Removing an app does not guarantee removal of every profile or Keychain item.
+- Latency checks contact network endpoints. Optional Mac wake checks contact Apple and Cloudflare. Those services can see the source address. Routing rules affect where a request travels. Optional list downloads and update checks contact the configured sources.
+- Android TV pairing uses HTTP on the local network. Only pair on a trusted network. Developer and debug builds should use test credentials.
+- GitHub hosts the source and downloads and can log requests. GitHub download counters count requests, including automation. They do not measure installed devices or active users.
+
+If a subscription link becomes public, ask your provider to revoke or rotate it. Never send live credentials to project maintainers.

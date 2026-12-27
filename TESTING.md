@@ -1,0 +1,24 @@
+# Field testing
+
+Use a test subscription. Keep a second way to reach the internet. Verify the installer against the published archive checksum before use. Do not disable system security features. If macOS blocks an archive, build the published source with Xcode.
+
+## A reproducible report
+
+- Client version, OS, CPU family and number of configured nodes
+- TUN or system proxy, active filters, visible windows, traffic counter setting
+- Trigger and elapsed seconds until recovery, or the exact point where recovery stalled
+- Expected and observed result, with private data removed
+
+### After sleep
+
+Start with a working connection. Put the device to sleep for one minute. Change networks or let Wi-Fi reconnect slowly. After waking, time the first successful HTTPS request to a service you control. Check a routed and an intentionally bypassed destination. Repeat with manual disconnect before sleep. The tunnel should stay down after a deliberate disconnect.
+
+### CPU
+
+Measure in the same room and on the same connection. Keep the provider, server, route rules, window size and workload constant. Wait for launch and probes to settle. Record at least three intervals of 30 seconds with the window open, hidden and open with live counters paused. Measure the main process, core and helper separately. Record both directions of background traffic. State whether 100% is one logical core. Compare like-for-like runs and report variation.
+
+### Login
+
+Use a disposable local account or a test device. Pin a working server and turn on start in menu bar and launch at login. Test once with Wi-Fi initially unavailable, then with the pinned node missing. A different node must never silently replace the pin.
+
+[Share a redacted result](https://github.com/eg5or/northwake/discussions). Do not upload a profile, QR code, hostnames, addresses, subscription link, unedited screenshots or raw logs.
