@@ -18,8 +18,8 @@ body,h1,h2,h3,p,figure,ol { margin: 0 }
 p { color: var(--text); text-wrap: pretty }
 a { color: inherit; text-decoration: none }
 a:hover { text-decoration: underline; text-underline-offset: .25em }
-a:focus-visible,summary:focus-visible { outline: 3px solid #337ffc; outline-offset: 5px }
-a,summary { touch-action: manipulation }
+a:focus-visible,summary:focus-visible,button:focus-visible { outline: 3px solid #337ffc; outline-offset: 5px }
+a,summary,button { touch-action: manipulation }
 img { display: block }
 .i { flex: none; vertical-align: middle }
 .i-out { width: 1em; height: 1em }
@@ -88,6 +88,48 @@ article:last-child { padding-right: 0 }
 .client-links { margin-top: auto; justify-content: space-between; gap: 12px; flex-wrap: wrap }
 .client-links a,details a { padding-block: 8px; font-weight: 620; color: var(--teal) }
 .client-links a:last-child { font-size: .94rem; color: #4a6074 }
+#performance {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  column-gap: 7%; row-gap: 30px;
+  border-top: 1px solid var(--rule);
+  margin-top: clamp(36px, 5vw, 72px);
+  padding-top: clamp(35px, 4vw, 55px);
+  scroll-margin-top: 1rem;
+}
+#performance .eyebrow { margin-bottom: 12px }
+#cpu-heading { font-size: clamp(1.45rem, 2.4vw, 2rem); margin-bottom: 14px }
+#performance a { color: var(--teal); font-weight: 610 }
+.cpu-copy a { text-decoration: underline; text-underline-offset: .21em }
+.cpu-chart { align-self: center; font-variant-numeric: tabular-nums }
+#cpu-units { font-size: .92rem }
+.cpu-chart dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 20px 16px;
+  align-items: center;
+  margin: 20px 0 0;
+}
+.cpu-chart dt { font: 520 1rem ui-monospace, Menlo, monospace }
+.cpu-chart dd {
+  display: grid; grid-template-columns: minmax(0, 1fr) 7ch; gap: 8px; align-items: center;
+  margin: 0; font-weight: 650; font-size: clamp(1.35rem, 2vw, 1.65rem); text-align: right;
+}
+.cpu-chart dd::before { content: ""; height: 13px; border-radius: 0 3px 3px 0; background: #8da1bd }
+.cpu-chart dd:last-child { color: var(--teal) }
+.cpu-chart dd:last-child::before { background: var(--teal); width: calc(100% * 1.46 / 31.06) }
+.trial,#share-status { grid-column: 1 / -1 }
+.trial { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 25px; padding-top: 24px; border-top: 1px solid var(--rule) }
+.trial p { flex: 1 1 310px }
+.trial a { padding-block: 9px }
+#share:not([hidden]) {
+  display: inline-flex; gap: 8px; align-items: center; justify-content: center;
+  padding: 9px 16px; border: 1px solid #aebfc8; border-radius: 10px;
+  font: inherit; font-weight: 580; background: transparent; color: var(--ink); cursor: pointer;
+}
+#share:hover { border-color: var(--teal); color: var(--teal); background: #e6f4f3 }
+#share-status { margin-top: -15px; font-size: .92rem; color: var(--teal); text-align: right; overflow-wrap: anywhere; user-select: text }
+#share-status:empty { display: none }
 #start { background: #e6f4f3 }
 .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 9% }
 .split h2 + p { max-width: 26em; margin-top: 22px; font-size: 1.06rem }
@@ -109,6 +151,9 @@ footer p { color: #a9bfd5; margin-right: auto }
 footer p a { text-decoration: underline; text-underline-offset: 3px }
 .back { padding: 10px }
 @media (max-width: 940px) {
+  #performance { margin-top: 10px }
+  .trial p { flex-basis: 100% }
+  #share-status { text-align: left }
   :root { --gutter: 4.7vw }
   .bar { gap: 14px }
   .actions { font-size: .93rem; gap: 17px }
@@ -126,6 +171,8 @@ footer p a { text-decoration: underline; text-underline-offset: 3px }
   footer .bar { flex-wrap: wrap; padding-block: 30px }
 }
 @media (max-width: 760px) {
+  #performance { grid-template-columns: minmax(0, 1fr); row-gap: 24px }
+  .cpu-chart dl { gap: 8px 14px; margin-top: 9px }
   :root { --gutter: max(21px,5vw) }
   .bar { min-height: 70px }
   nav,.source span { display: none }
