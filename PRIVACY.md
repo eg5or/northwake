@@ -11,6 +11,7 @@ Northwake is a client. Your chosen provider operates the VPN. The project does n
 - Starting with iOS 0.1.1, the app’s Copy buttons request a local pasteboard item with a one-minute expiry. The system Share sheet and manual text selection are separate. Treat copied links as credentials even while on your own device.
 - On iOS 0.1.2, local preferences contain approved HTTPS origins and a digest of the source URL for each approval. The log export filter can miss secrets in unstructured text. Review reports before sharing. Raw logs are visible in the app.
 - Android 0.1.2 saves approvals with the local subscription. Refreshing a community list stops on a change of origin. The log viewer filters common credentials, but unusual secrets can survive filtering. Check the exported text.
+- On iOS 0.1.3 the app and extension share configuration files containing credentials. A staged change and the last confirmed profile can coexist. Successful removal of the system profile triggers cleanup of generated tunnel files and the engine log. Stored subscriptions remain. IPv4 host exclusions for referenced exits and LAN bypass rules apply across apps. Verify routing before relying on it.
 - Android TV pairing sends profile data over HTTP on the local network. Redirect approvals stay on the original device. Only pair on a trusted network. Developer and debug builds should use test credentials.
 - GitHub hosts the source and downloads and can log requests. GitHub download counters count requests, including automation. They do not measure installed devices or active users.
 

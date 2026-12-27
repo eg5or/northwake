@@ -8,3 +8,7 @@ Use this repository for the website, cross-platform reports and test plans. Send
 4. Redact personal data from screenshots and logs. Review the diff for subscriptions, device paths, secret material and signing profiles.
 
 For window performance or network recovery, use the [test protocol](TESTING.md). Please separate observed results from assumptions. A client window showing “connected” is insufficient evidence of routing behavior.
+
+## Publishing previews
+
+Run `python3 scripts/check-releases.py` from the repository root to check the current download table, version links and listed filenames against the checksum manifest. Once the platform releases are public, add `--online` to compare every checksum with GitHub release metadata. This makes three public API requests and skips all binary downloads. Independently verify the local build outputs before publishing.

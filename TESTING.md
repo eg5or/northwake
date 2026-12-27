@@ -31,6 +31,8 @@ Use a provisioned test device for VPN tests. The simulator is for the interface 
 
 Set an explicit route and a DNS resolver to use a test server. Remove the server and try applying the changes. Check for an error and verify the previous tunnel still carries the test traffic. Use a disposable marker in a synthetic log and inspect the copied text and shared output for the marker before sharing any findings.
 
+For iOS 0.1.3, try a change that needs different routes. Compare the selected node, the server shown as active and the observed route to a test service you control. Try a rejected configuration, a slow Wi-Fi to cellular handoff and a deliberate disconnect during the switch. Confirm the next wake cannot select the cancelled profile. Time how long recovery takes. A running engine alone does not establish that traffic reached its intended destination.
+
 ### Android and TV
 
 Use disposable profiles on a trusted local network. Send two test subscription links from the phone to the TV. Point both at the same new HTTPS host and choose Cancel for the first one. Verify that only the second profile is imported after explicit approval and that the TV did not inherit approvals from the phone. Check that Back dismisses a question and that a remote can reach the Cancel button. Revoke approval from the subscription menu and retry.

@@ -9,8 +9,8 @@ Bring a disposable test subscription. These independent previews receive updates
 | macOS 14+ · Apple Silicon | [0.1.3](https://github.com/eg5or/northwake-macos/releases/tag/v0.1.3) | `Northwake.app.zip` | Ad hoc signature. No Apple notarization. TUN requires administrator approval. |
 | macOS 14+ · Intel | [0.1.3](https://github.com/eg5or/northwake-macos/releases/tag/v0.1.3) | `Northwake-x86_64.app.zip` | Same signing limits. Cross-compiled. |
 | Android and TV 7+ | [0.1.2](https://github.com/eg5or/northwake-android/releases/tag/v0.1.2) | `Northwake-0.1.2-android-debug.apk` | Development key. A change of key can prevent an in-place update. |
-| iOS Simulator | [0.1.2](https://github.com/eg5or/northwake-ios/releases/tag/v0.1.2) | `Northwake-0.1.2-iOS-Simulator.app.zip` | Interface preview only. |
-| iPhone and iPad 17+ | [0.1.2](https://github.com/eg5or/northwake-ios/tree/v0.1.2#signing-for-an-iphone-or-ipad) | Build and sign both targets in Xcode | The unsigned device archive is for inspection only. |
+| iOS Simulator | [0.1.3](https://github.com/eg5or/northwake-ios/releases/tag/v0.1.3) | `Northwake-0.1.3-iOS-Simulator.app.zip` | Interface preview only. |
+| iPhone and iPad 17+ | [0.1.3](https://github.com/eg5or/northwake-ios/tree/v0.1.3#signing-for-an-iphone-or-ipad) | Build and sign both targets in Xcode | The unsigned device archive is for inspection only. |
 
 [Current SHA-256 checksums](SHA256SUMS) · [0.1.2 snapshot](0.1.2/) · [0.1.1 snapshot](0.1.1/)
 
@@ -22,7 +22,7 @@ On macOS run `shasum -a 256 Northwake.app.zip` with the exact file name you down
 
 ### iPhone and iPad
 
-[Version 0.1.2](https://github.com/eg5or/northwake-ios/releases/tag/v0.1.2) asks before sending your subscription to a different HTTPS host or port, protects manual server choices and filters exported logs. Real-device VPN tests still require a signed build.
+[Version 0.1.3](https://github.com/eg5or/northwake-ios/releases/tag/v0.1.3) waits for the tunnel extension to confirm each profile switch, narrows IPv4 route exclusions to referenced exits and adds cancellation for individual subscription updates. A signed device build is required to exercise the tunnel.
 
 ### Android and TV
 
@@ -31,6 +31,10 @@ On macOS run `shasum -a 256 Northwake.app.zip` with the exact file name you down
 ## Что изменилось на Mac в версии 0.1.3
 
 Клиент ждёт появления сети после сна, замечает смену адреса и не перезапускает туннель из-за результата проверки прежней сети. Ожидание автоподключения при входе можно отменить в меню или виджете. Если в правиле указан пропавший сервер, приложение предупреждает до замены работающей конфигурации.
+
+## Что изменилось на iPhone и iPad в версии 0.1.3
+
+Расширение подтверждает смену сервера после запуска ядра с новыми настройками. Можно отменить обновление одной подписки. Для теста VPN на устройстве нужна подпись приложения и расширения в Xcode. [Проверка смены сервера](https://github.com/eg5or/northwake-ios/blob/v0.1.3/README.md#смена-сервера-и-восстановление).
 
 ## Что изменилось в версии 0.1.2
 

@@ -149,13 +149,14 @@
           <summary>Какие протоколы можно использовать?</summary>
           <p>Все три клиента поддерживают профили VLESS с WebSocket или XHTTP. Совместимость зависит от конфигурации провайдера. На Android также доступны Hysteria2, TUIC и AnyTLS. В клиенте для iOS на базе Xray эти три протокола недоступны.</p>
         </details>
-        <details>
+        <details id="iphone">
           <summary>Можно установить сборку сразу на iPhone?</summary>
           <p>Нет. Нужен Mac с Xcode и команда Apple Developer с правами на Network Extensions и App Groups. Подписать нужно приложение и расширение туннеля. <a href="https://github.com/eg5or/northwake-ios#signing-for-an-iphone-or-ipad">Инструкция по подписи на английском <svg aria-hidden="true" class="i i-out" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5H19V18"/></svg></a></p>
+          <p>В <a href="https://github.com/eg5or/northwake-ios/releases/tag/v0.1.3">версии 0.1.3</a> расширение подтверждает смену сервера после применения маршрутов и запуска ядра. Проверить подключение в симуляторе нельзя. Нужен подписанный клиент на устройстве.</p>
         </details>
         <details id="redirects">
           <summary>Почему обновление подписки приостановилось?</summary>
-          <p>Начиная с версии 0.1.2 Northwake просит разрешение на переход, когда провайдер меняет адрес HTTPS или порт. Новый получатель может увидеть ключ из ссылки подписки. Сверьте адрес с провайдером и нажмите на предупреждение у подписки. Старый список серверов сохранится. Посмотрите, как проверить адрес и отозвать разрешение на <a href="https://github.com/eg5or/northwake-macos/blob/v0.1.3/README.ru.md#если-подписка-перенаправляет-на-другой-адрес">Mac</a>, <a href="https://github.com/eg5or/northwake-ios/blob/v0.1.2/README.md#обновление-подписки-на-iphone-и-ipad">iPhone и iPad</a> или <a href="https://github.com/eg5or/northwake-android/blob/v0.1.2/README.ru.md#если-подписка-меняет-адрес">Android и ТВ</a>.</p>
+          <p>Начиная с версии 0.1.2 Northwake просит разрешение на переход, когда провайдер меняет адрес HTTPS или порт. Новый получатель может увидеть ключ из ссылки подписки. Сверьте адрес с провайдером и нажмите на предупреждение у подписки. Старый список серверов сохранится. Посмотрите, как проверить адрес и отозвать разрешение на <a href="https://github.com/eg5or/northwake-macos/blob/v0.1.3/README.ru.md#если-подписка-перенаправляет-на-другой-адрес">Mac</a>, <a href="https://github.com/eg5or/northwake-ios/blob/v0.1.3/README.md#обновление-подписки-на-iphone-и-ipad">iPhone и iPad</a> или <a href="https://github.com/eg5or/northwake-android/blob/v0.1.2/README.ru.md#если-подписка-меняет-адрес">Android и ТВ</a>.</p>
         </details>
         <details id="startup">
           <summary>Как подключаться к выбранному серверу при входе на Mac?</summary>

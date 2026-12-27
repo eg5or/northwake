@@ -19,6 +19,8 @@ Open-source VPN clients for a Mac that sleeps, a phone that switches networks an
 
 Each client starting with [preview 0.1.2](releases/0.1.2/) pauses when a provider redirects your subscription to a different HTTPS host or port. You can check the address with your provider while the previous list remains available. Review the [data flow](PRIVACY.md) and try the [redirect test](TESTING.md#subscription-refresh) with a disposable profile.
 
+[iPhone and iPad preview 0.1.3](https://github.com/eg5or/northwake-ios/releases/tag/v0.1.3) matches each switch to the extension’s reply and lets you cancel one subscription update. [Sign both targets](https://github.com/eg5or/northwake-ios/tree/v0.1.3#signing-for-an-iphone-or-ipad) for a VPN test on a device.
+
 ## Three things to try
 
 1. **Keep a startup server on Mac.** Select a node, enable auto-connect, then choose *Pin selected server*. Try another exit for a session. The next launch still uses your pin. If the pinned ID disappears, the client leaves the VPN disconnected.
