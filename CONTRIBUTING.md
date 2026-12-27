@@ -12,3 +12,5 @@ For window performance or network recovery, use the [test protocol](TESTING.md).
 ## Publishing previews
 
 Run `python3 scripts/check-releases.py` from the repository root to check the current download table and filenames against the checksum manifest. It also checks each platform link and version in both languages on the website and in the two READMEs. Once the platform releases are public, add `--online` to compare every checksum with GitHub release metadata. This makes three public API requests and skips all binary downloads. Independently verify the local build outputs before publishing.
+
+Use `--file PATH` once for each local archive you want to check. The name must match the release table or manifest. The default check and file hashing work offline. Run `python3 -B scripts/test-releases.py` for the regression tests.

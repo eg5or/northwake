@@ -5,21 +5,21 @@
 
 Open-source VPN clients for a Mac that sleeps, a phone that switches networks and a TV that rarely gets a keyboard. Import a whole provider subscription and choose a server. Northwake has no built-in accounts or VPN servers.
 
-**[Developer previews 0.1.3](releases/0.1.3/)** focus on switching servers and recovering after network changes. Use disposable test profiles. Each app has its own storage and can be installed alongside Veil. Only use one full-device VPN at a time.
+**[Developer previews](releases/)** focus on switching servers and recovering after network changes. Use disposable test profiles. Each app has its own storage and can be installed alongside Veil. Only use one full-device VPN at a time.
 
 ## Pick a device
 
 | Device | Try it | Source | Current limits |
 |---|---|---|---|
-| Mac · macOS 14+ | [0.1.3 · Apple Silicon and Intel](https://github.com/eg5or/northwake-macos/releases/tag/v0.1.3) | [SwiftUI + Rust](https://github.com/eg5or/northwake-macos) | Ad hoc signatures. No Apple notarization. TUN requires an administrator-approved helper. |
+| Mac · macOS 14+ | [0.1.4 · Apple Silicon and Intel](https://github.com/eg5or/northwake-macos/releases/tag/v0.1.4) | [SwiftUI + Rust](https://github.com/eg5or/northwake-macos) | Ad hoc signatures. No Apple notarization. TUN requires an administrator-approved helper. |
 | iPhone and iPad · 17+ | [0.1.3 · Simulator and build artifacts](https://github.com/eg5or/northwake-ios/releases/tag/v0.1.3) | [SwiftUI + Xray](https://github.com/eg5or/northwake-ios) | The unsigned archive cannot install directly on a phone. [Sign both targets](https://github.com/eg5or/northwake-ios/tree/v0.1.3#signing-for-an-iphone-or-ipad) for real VPN use. |
 | Android and Android TV · 7+ | [0.1.3 · Preview APK](https://github.com/eg5or/northwake-android/releases/tag/v0.1.3) | [Kotlin + Rust](https://github.com/eg5or/northwake-android) | Debug builds for test devices. ARM64, ARMv7 and x86_64. |
 
-## What to try in 0.1.3
+## What to try
 
 - **[Android and TV](TESTING.md#android-and-tv)** · Switch servers with VPN active. The app saves the choice once the service applies the change. A switch cancels pending recovery of the old server. If the new profile fails to start, the service tries to restore the previous one. Choosing a profile while paused leaves the engine off.
 - **[iPhone and iPad](TESTING.md#iphone-and-ipad)** · The app matches each switch to the tunnel extension’s reply. Check the active server after a Wi-Fi to cellular handoff. You can also cancel an individual subscription update.
-- **[Mac](TESTING.md#after-sleep)** · Let Wi-Fi return slowly after sleep. Northwake waits for the physical interface and discards results from the previous network. An optional TUN check tests two HTTPS endpoints. After two failed rounds Northwake tries one reconnect.
+- **[Mac](TESTING.md#mac-server-switching)** · Switch A → B → A in quick succession. Northwake waits for the core to confirm a switch before saving the server. Arrow keys move the highlight without saving a choice. Try a [slow Wi-Fi reconnect after sleep](TESTING.md#after-sleep) too.
 
 ## Where does my subscription key go?
 

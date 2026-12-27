@@ -1,6 +1,7 @@
 """Cross-check the current download table and SHA-256 manifest without fetching binaries."""
 
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -75,6 +76,24 @@ def device_links(versions, path):
             raise ValueError(f"Stale {client} download in {path}")
 
 
+def verify_file(path, sums):
+    """Hash the chosen archive without opening it as a package or executing it."""
+    expected = sums.get(path.name)
+    if expected is None:
+        raise ValueError("File name is not in this checkout's release manifest")
+    try:
+        if not path.is_file():
+            raise ValueError(f"Expected a local archive named {path.name}")
+        digest = hashlib.sha256()
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+    except OSError:
+        raise ValueError(f"Cannot read {path.name}") from None
+    if "sha256:" + digest.hexdigest() != expected:
+        raise ValueError(f"SHA-256 mismatch for {path.name}. Do not install this file.")
+
+
 def published(versions):
     result = {}
     for client, version in versions.items():
@@ -98,6 +117,8 @@ def published(versions):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--online", action="store_true", help="Compare GitHub release metadata")
+    parser.add_argument("--file", type=Path, action="append", default=[], metavar="ARCHIVE",
+                        help="Verify a local file against the current manifest. Repeat for more files.")
     args = parser.parse_args()
     versions, sums = catalog(
         (DIRECTORY / "README.md").read_text(encoding="utf-8"),
@@ -110,4 +131,10 @@ if __name__ == "__main__":
         diff = {name for name in sums.keys() | remote.keys() if sums.get(name) != remote.get(name)}
         if diff:
             parser.error("GitHub metadata differs for " + ", ".join(sorted(diff)))
+    for archive in args.file:
+        try:
+            verify_file(archive, sums)
+        except ValueError as error:
+            parser.error(str(error))
+        print("SHA-256 OK", archive.name)
     print("PASS", versions, len(sums), "checksums", "online" if args.online else "offline")
