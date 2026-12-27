@@ -18,6 +18,34 @@ ROWS = {
 }
 
 
+# Engine archives shipped by the 0.1.1 through 0.1.4 previews. Keep old
+# versions selectable when a future client changes its pinned engine.
+ENGINE_SOURCES = {
+    "macos": "veil-core-0.2.7-source.tar.gz",
+    "android": "veil-core-0.2.8-source.tar.gz",
+    "ios": "Xray-core-v1.260327.0-source.zip",
+}
+
+
+def client_assets(versions, sums):
+    """Reconstruct each platform manifest, including its own published checksum."""
+    result = {}
+    expected_names = set()
+    for client, source in ENGINE_SOURCES.items():
+        names = [pattern.format(versions[client]) for app, pattern in ROWS.values() if client == app]
+        names.append(source)
+        if not set(names).issubset(sums):
+            raise ValueError(f"Missing app or engine source archive for {client}")
+        expected_names.update(names)
+        lines = "".join(f"{sums[name][7:]}  {name}\n" for name in names).encode("utf-8")
+        files = {name: sums[name] for name in names}
+        files[f"SHA256SUMS-{client}.txt"] = "sha256:" + hashlib.sha256(lines).hexdigest()
+        result[client] = files
+    if sums.keys() != expected_names:
+        raise ValueError("Unexpected archive in the checksum list")
+    return result
+
+
 def parse_checksums(manifest):
     sums = {}
     for line in manifest.splitlines():
@@ -43,6 +71,7 @@ def snapshot_catalog(directory, version):
         versions[client] = version
         if pattern.format(version) not in sums:
             raise ValueError(f"Missing or mismatched {client} archive in snapshot {version}")
+    client_assets(versions, sums)
     return versions, sums
 
 
@@ -50,10 +79,20 @@ def catalog(table, manifest):
     sums = parse_checksums(manifest)
     versions = {}
     seen = set()
-    for line in table.splitlines():
-        if not line.startswith("| ") or line.startswith("| Platform |"):
+    # Other sections contain separate tables for setup and engine licenses.
+    header = "| Platform | Version | File | Test constraints |"
+    lines = table.splitlines()
+    if lines.count(header) != 1:
+        raise ValueError("Missing or repeated download table")
+    for line in lines[lines.index(header) + 1:]:
+        if not line.startswith("|"):
+            break
+        if re.fullmatch(r"[|: -]+", line):
             continue
-        platform, link, file, _ = (cell.strip() for cell in line.strip("|").split("|"))
+        fields = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(fields) != 4:
+            raise ValueError("Invalid download row")
+        platform, link, file, _ = fields
         if platform not in ROWS or platform in seen:
             raise ValueError(f"Unknown or duplicate platform: {platform}")
         seen.add(platform)
@@ -74,6 +113,7 @@ def catalog(table, manifest):
             raise ValueError(f"Expected file and checksum for {name}")
     if seen != ROWS.keys():
         raise ValueError(f"Missing platforms: {ROWS.keys() - seen}")
+    client_assets(versions, sums)
     return versions, sums
 
 
@@ -143,7 +183,7 @@ def setup_guide(version, path):
         raise ValueError(f"Stale guide title in {path}")
     links = re.findall(r"\]\(([^)]+)\)", text)
     snapshot = f"releases/{version}/"
-    if sorted(x for x in links if x.startswith("releases/")) != [snapshot, snapshot + "SHA256SUMS"]:
+    if sorted(x for x in links if re.match(r"releases/[0-9]", x)) != [snapshot, snapshot + "SHA256SUMS"]:
         raise ValueError(f"Wrong snapshot or checksums in {path}")
     prefix = "https://github.com/eg5or/northwake-"
     required = [f"{prefix}{app}/releases/tag/v{version}" for app in ("macos", "ios", "android")]
@@ -155,8 +195,8 @@ def setup_guide(version, path):
         raise ValueError(f"Wrong client downloads or build instructions in {path}")
 
 
-def verify_file(path, sums):
-    """Hash the chosen archive without opening it as a package or executing it."""
+def verify_file(path, sums, *, inspect_versions=None):
+    """Hash the file before optional inspection. Never install or execute it."""
     expected = sums.get(path.name)
     if expected is None:
         raise ValueError("File name is not in the selected release manifest")
@@ -167,40 +207,53 @@ def verify_file(path, sums):
         with path.open("rb") as stream:
             for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                 digest.update(chunk)
+            if "sha256:" + digest.hexdigest() != expected:
+                raise ValueError(f"SHA-256 mismatch for {path.name}. Do not install this file.")
+            if inspect_versions is not None:
+                from release_contents import inspect_archive
+                inspect_archive(stream, path.name, inspect_versions)
     except OSError:
         raise ValueError(f"Cannot read {path.name}") from None
-    if "sha256:" + digest.hexdigest() != expected:
-        raise ValueError(f"SHA-256 mismatch for {path.name}. Do not install this file.")
 
 
-def published(versions):
-    result = {}
-    for client, version in versions.items():
+def check_publication(client, version, expected, release):
+    if release["draft"] or release["tag_name"] != "v" + version:
+        raise ValueError(f"Unexpected release for {client}")
+    actual = {}
+    for asset in release["assets"]:
+        name = asset["name"]
+        if asset["state"] != "uploaded" or not asset["digest"] or name in actual:
+            raise ValueError(f"Incomplete or duplicated asset for {client}")
+        actual[name] = asset["digest"]
+    diff = {name for name in expected.keys() | actual.keys() if expected.get(name) != actual.get(name)}
+    if diff:
+        raise ValueError(f"GitHub metadata differs for {client} on " + ", ".join(sorted(diff)))
+
+
+def published(versions, sums):
+    for client, expected in client_assets(versions, sums).items():
+        version = versions[client]
         path = f"eg5or/northwake-{client}/releases/tags/v{version}"
         with urlopen(f"https://api.github.com/repos/{path}", timeout=20) as response:
-            release = json.load(response)
-        if release["draft"] or release["tag_name"] != "v" + version:
-            raise ValueError(f"Unexpected release at {path}")
-        for asset in release["assets"]:
-            name = asset["name"]
-            if asset["state"] != "uploaded" or not asset["digest"]:
-                raise ValueError(f"Incomplete asset: {name}")
-            if name == f"SHA256SUMS-{client}.txt":
-                continue
-            if name in result:
-                raise ValueError(f"Duplicate asset: {name}")
-            result[name] = asset["digest"]
-    return result
+            data = json.load(response)
+        check_publication(client, version, expected, data)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--online", action="store_true", help="Compare GitHub release metadata")
-    parser.add_argument("--file", type=Path, action="append", default=[], metavar="ARCHIVE",
+    local = parser.add_mutually_exclusive_group()
+    local.add_argument("--directory", type=Path, metavar="FOLDER",
+                       help="Verify every listed archive in this folder, without scanning other files")
+    parser.add_argument("--inspect", action="store_true",
+                        help="After each checksum matches, check the internal release layout offline")
+    local.add_argument("--file", type=Path, action="append", default=[], metavar="ARCHIVE",
                         help="Verify a local file against the current manifest. Repeat for more files.")
     parser.add_argument("--snapshot", metavar="X.Y.Z",
                         help="Check a specific shared release instead of the current downloads")
     args = parser.parse_args()
+    if args.inspect and not args.file and args.directory is None:
+        parser.error("--inspect needs --file or --directory")
     try:
         if args.snapshot is not None:
             versions, sums = snapshot_catalog(DIRECTORY, args.snapshot)
@@ -220,14 +273,15 @@ if __name__ == "__main__":
     except (OSError, ValueError) as error:
         parser.error(str(error))
     if args.online:
-        remote = published(versions)
-        diff = {name for name in sums.keys() | remote.keys() if sums.get(name) != remote.get(name)}
-        if diff:
-            parser.error("GitHub metadata differs for " + ", ".join(sorted(diff)))
-    for archive in args.file:
         try:
-            verify_file(archive, sums)
+            published(versions, sums)
+        except (ValueError, KeyError, TypeError, OSError) as error:
+            parser.error(f"Cannot verify GitHub release metadata. {error}")
+    files = args.file if args.directory is None else [args.directory / name for name in sums]
+    for archive in files:
+        try:
+            verify_file(archive, sums, inspect_versions=versions if args.inspect else None)
         except ValueError as error:
             parser.error(str(error))
-        print("SHA-256 OK", archive.name)
+        print("SHA-256 OK", archive.name + (" contents OK" if args.inspect else ""))
     print("PASS", versions, len(sums), "checksums", "online" if args.online else "offline")

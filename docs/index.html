@@ -167,12 +167,14 @@
         </details>
         <details id="mac-switch">
           <summary>When does the Mac app remember a new server?</summary>
-          <p>In 0.1.4 the app saves a switch after the core confirms it. If you click several servers quickly, the app finishes the current switch and applies the latest queued choice. Arrow keys move the highlight. Your login pin stays independent.</p>
+          <p>In 0.1.4, clicking a server while disconnected saves it immediately. While connected, Northwake waits for the VPN engine to confirm the switch before saving. Arrow keys only move the highlight. Your pinned login server stays the same.</p>
+          <p>If the engine can switch without restarting, Northwake keeps only your latest click while a switch is in progress. During a restart, clicking a row only highlights it. Wait for the connection to finish, then click again to switch.</p>
           <p>If an active rule points to a missing server, the app warns you before replacing the configuration. If the core fails during a restart, you may need to reconnect manually.</p>
         </details>
         <details id="startup">
           <summary>How do I connect to a specific server at login on Mac?</summary>
-          <p>Select your server. In Northwake settings, pin the selection and enable auto-connect and menu bar startup. Enable Launch at login under General. Northwake waits for the network for up to two minutes. Cancel the wait in the menu or widget. If the pinned server disappears, choose a new one in settings.</p>
+          <p>Select a server in the list. In Settings → Northwake, turn on “Auto-connect on launch”. The “Pin selected server” button will appear. Click it, then enable “Launch at login” under General. For a background start, also enable “Start in menu bar” under Northwake.</p>
+          <p>Northwake waits up to two minutes for the network. You can cancel the wait from the menu or widget. If the pinned server disappears, auto-connect pauses. Select a replacement in the list and pin it in settings.</p>
         </details>
         <details id="recovery">
           <summary>What happens after sleep on Mac?</summary>

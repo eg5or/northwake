@@ -47,6 +47,57 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Expected file"):
             CHECK["catalog"](TABLE.replace("-iOS-Unsigned.app.zip", "-other.app.zip"), MANIFEST)
 
+    def test_only_the_download_table_describes_app_packages(self):
+        versions, sums = CHECK["catalog"](TABLE, MANIFEST)
+        unrelated = "\n\n| Header | Detail |\n|---|---|\n| A | B |\n"
+        self.assertEqual(CHECK["catalog"](unrelated + TABLE + unrelated, MANIFEST), (versions, sums))
+        for bad in (TABLE + "\n" + TABLE, TABLE.replace("| Platform |", "| Other |", 1),
+                    TABLE.replace("| Android and TV 7+ |", "| Missing | Cell |", 1)):
+            with self.assertRaises(ValueError):
+                CHECK["catalog"](bad, MANIFEST)
+
+    def test_catalog_also_requires_each_engine_source(self):
+        for name in CHECK["ENGINE_SOURCES"].values():
+            without = "\n".join(line for line in MANIFEST.splitlines() if not line.endswith(name))
+            with self.subTest(source=name), self.assertRaisesRegex(ValueError, "engine source"):
+                CHECK["catalog"](TABLE, without)
+        with self.assertRaisesRegex(ValueError, "Unexpected archive"):
+            CHECK["catalog"](TABLE, MANIFEST.rstrip() + "\n" + "0" * 64 + "  unlisted.zip")
+
+    def test_publication_checks_the_platform_and_its_own_list(self):
+        versions, sums = CHECK["catalog"](TABLE, MANIFEST)
+        by_client = CHECK["client_assets"](versions, sums)
+        for client, expected in by_client.items():
+            checksum = f"SHA256SUMS-{client}.txt"
+            lines = "".join(line for line in MANIFEST.splitlines(keepends=True)
+                            if line.split()[1] in expected).encode("utf-8")
+            self.assertEqual(expected[checksum], "sha256:" + hashlib.sha256(lines).hexdigest())
+            assets = [dict(name=name, digest=digest, state="uploaded")
+                      for name, digest in expected.items()]
+            tag = "v" + versions[client]
+            release = dict(draft=False, tag_name=tag, assets=assets)
+            verify = CHECK["check_publication"]
+            verify(client, versions[client], expected, release)
+            for changed in [dict(draft=True), dict(tag_name=tag + "0"), dict(assets=assets[:-1]),
+                            dict(assets=assets + assets[:1]),
+                            dict(assets=assets[:-1] + [dict(assets[-1], digest="sha256:" + "0" * 64)]),
+                            dict(assets=[dict(assets[0], state="new")] + assets[1:])]:
+                with self.subTest(client=client), self.assertRaises(ValueError):
+                    verify(client, versions[client], expected, {**release, **changed})
+
+    def test_swapping_sources_between_repos_is_not_a_valid_release(self):
+        versions, sums = CHECK["catalog"](TABLE, MANIFEST)
+        targets = CHECK["client_assets"](versions, sums)
+        files = targets["macos"].copy()
+        del files[CHECK["ENGINE_SOURCES"]["macos"]]
+        other = CHECK["ENGINE_SOURCES"]["android"]
+        files[other] = sums[other]
+        assets = [dict(name=name, digest=digest, state="uploaded") for name, digest in files.items()]
+        version = versions["macos"]
+        with self.assertRaisesRegex(ValueError, "metadata differs"):
+            CHECK["check_publication"]("macos", version, targets["macos"],
+                                       dict(draft=False, tag_name="v" + version, assets=assets))
+
     def test_shared_snapshot_and_independent_client_updates(self):
         versions, _ = CHECK["catalog"](TABLE, MANIFEST)
         directory = ROOT / "releases"
@@ -89,6 +140,7 @@ class ReleaseTests(unittest.TestCase):
                 (root / version).mkdir()
                 lines = [hashlib.sha256(data).hexdigest() + "  " + pattern.format(version)
                          for _, pattern in CHECK["ROWS"].values()]
+                lines.extend("0" * 64 + "  " + name for name in CHECK["ENGINE_SOURCES"].values())
                 (root / version / "SHA256SUMS").write_text("\n".join(lines), encoding="utf-8")
             _, first = CHECK["snapshot_catalog"](root, "1.0.0")
             _, newer = CHECK["snapshot_catalog"](root, "1.0.1")

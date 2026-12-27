@@ -6,7 +6,7 @@ This is a preview. Get a disposable test subscription from your VPN provider. Ke
 
 ## Get ready
 
-1. Choose [a build for your device](releases/0.1.4/) and compare its SHA-256 with the [0.1.4 checksums](releases/0.1.4/SHA256SUMS). Stop if they differ.
+1. Choose [a build for your device](releases/0.1.4/) and compare its SHA-256 with the [0.1.4 checksums](releases/0.1.4/SHA256SUMS). Stop if they differ. You can also [inspect the package offline](releases/README.md#inspect-a-download-without-installing-it).
 2. Copy the **full HTTPS subscription URL** from your provider, including all parameters. You can refresh the server list with this link. A link starting with `vless://` or `ss://` adds a single profile.
 3. Treat the URL and QR code like a password. Keep them out of public posts, screenshots and logs. If Northwake asks for permission to send a key to another address, confirm the destination host and port with your provider first.
 

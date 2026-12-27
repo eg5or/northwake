@@ -20,6 +20,8 @@ jobs:
       - name: Check manifests, version labels and archive selection
         run: |
           python3 -B scripts/test-releases.py -v
+          python3 -B scripts/test-contents.py -v
+          python3 -B scripts/test-android-archive.py -v
           python3 -B scripts/check-releases.py
       - name: Compare release metadata without downloading apps
         if: github.event_name == 'workflow_dispatch'

@@ -13,4 +13,17 @@ For window performance or network recovery, use the [test protocol](TESTING.md).
 
 Run `python3 scripts/check-releases.py` from the repository root to check the current download table and filenames against the checksum manifest. It also checks each platform link and version in both languages on the website and in the two READMEs. Once the platform releases are public, add `--online` to compare every checksum with GitHub release metadata. This makes three public API requests and skips all binary downloads. Independently verify the local build outputs before publishing.
 
-Use `--file PATH` once for each local archive you want to check. The name must match the release table or manifest. The default check and file hashing work offline. Run `python3 -B scripts/test-releases.py` for the regression tests.
+For a complete local preview, place the five builds and three matching engine source archives in the same folder. Use a trusted checkout and Python 3.9 or later.
+
+```sh
+python3 -B scripts/check-releases.py --directory path/to/release --inspect
+python3 -B scripts/test-releases.py
+python3 -B scripts/test-contents.py
+python3 -B scripts/test-android-archive.py
+```
+
+For one file use `--file PATH --inspect`. The [package checks](releases/README.md#inspect-a-download-without-installing-it) read an archive only after a digest match. Test fixtures use synthetic files. GitHub Actions runs those tests without downloading the app archives.
+
+Publish each platform’s own source archive and checksum file alongside its app builds. The platform lists use two spaces between each lowercase SHA-256 and the filename, one LF per line, in the order of the app table followed by the engine source. The online check verifies the resulting `SHA256SUMS-macos.txt`, `SHA256SUMS-ios.txt` and `SHA256SUMS-android.txt` digests against the corresponding release. Missing, extra or misplaced assets fail verification.
+
+The Mac Release workflow creates its own tag and attaches the two app builds. Add the source archive and platform checksum list separately. The iOS and Android build workflows produce CI artifacts. A tag alone does not publish those previews. When changing engines or package layouts, keep the previous snapshots verifiable and add matching fixtures before changing the checks.

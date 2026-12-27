@@ -2,7 +2,7 @@
 
 Follow the [setup guide for your device](START.md) with a test subscription. Keep a second way to reach the internet. Verify the installer against the published archive checksum before use. Do not disable system security features. If macOS blocks an archive, build the published source with Xcode.
 
-From a trusted checkout, `python3 scripts/check-releases.py` checks the current release tables, both website languages and the list of archive names. Use `--file PATH` to verify your local archive. For a previous common release add `--snapshot 0.1.3`, replacing the version as needed. [More examples](releases/README.md).
+From a trusted checkout, `python3 scripts/check-releases.py` checks the current release tables, both website languages and the list of archive names. Use `--file PATH --inspect` to verify your local archive and inspect the package without installing it. For a previous common release add `--snapshot 0.1.3`, replacing the version as needed. [More examples](releases/README.md).
 
 The [release checks](.github/workflows/release-checks.yml) run offline tests on pushes and pull requests. A manual run also compares the current lists with the public GitHub release metadata. Neither check installs an app.
 
@@ -23,7 +23,7 @@ In [Mac 0.1.4](https://github.com/eg5or/northwake-macos/releases/tag/v0.1.4), us
 
 1. Connect to A. Highlight B with the arrow keys without pressing Return. Check that traffic stays on A and that quitting and relaunching the app still shows A as the saved choice.
 2. Enable auto-connect and pin A for login. Connect to A if needed. Switch to B and wait for confirmation. Verify the saved and active choices are B, the login pin remains A and a request to your test service exits through B. A local core check alone cannot verify the route.
-3. Return to A. Click B and immediately click A again. Verify the saved choice, active server and route all settle on A. Then switch once with a routing change that requires a restart. Watch for an old proxy process blocking the replacement.
+3. Return to A. Without editing any rules, click B and immediately click A again. Verify the saved choice, active server and route all settle on A. Then switch once with a routing change that requires a restart. Watch for an old proxy process blocking the replacement.
 4. With A active, create an enabled rule targeting a separate test server C. Remove C from the test feed and refresh. Verify the rule still references C, then try B. Expect a warning before replacement. Confirm A remains saved and carries traffic. Restore the rule before the next test.
 
 If the core fails after a full restart begins, record the saved server and whether you had to reconnect manually. Automatic rollback is not guaranteed.
@@ -79,7 +79,7 @@ Use a disposable local account or a test device. Pin a working server and turn o
 
 ## Как проверить тестовые сборки
 
-Из доверенной копии репозитория запусти `python3 scripts/check-releases.py --file ПУТЬ`. Для предыдущего общего выпуска добавь параметр с его версией, например `--snapshot 0.1.3`. Это важно для Mac, где разные сборки имеют одинаковые имена файлов. [Примеры проверки](releases/README.md#как-проверить-один-архив).
+Из доверенной копии репозитория запусти `python3 scripts/check-releases.py --file ПУТЬ --inspect`. Для предыдущего общего выпуска добавь параметр с его версией, например `--snapshot 0.1.3`. Это важно для Mac, где разные сборки имеют одинаковые имена файлов. [Примеры проверки](releases/README.md#как-проверить-один-архив).
 
 Для [первого подключения](START.ru.md) используй тестовую подписку и оставь запасной способ выйти в интернет. Сравни три вещи — сохранённый выбор, активный сервер и фактический маршрут запроса до своего тестового сервиса.
 

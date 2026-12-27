@@ -20,9 +20,38 @@ To compare a single archive offline from a trusted checkout of this repository, 
 
 The Mac archive keeps the same name across releases. To check a previous build, choose its exact version, for example `python3 scripts/check-releases.py --snapshot 0.1.3 --file ~/Downloads/Northwake.app.zip`. Only versions listed as snapshots above are available. Add `--online` to compare the list with GitHub release metadata without downloading any builds.
 
+### Inspect a download without installing it
+
+Use Python 3.9 or newer in a trusted checkout of the current main branch. This example checks the Apple Silicon archive for release 0.1.4.
+
+```sh
+python3 -B scripts/check-releases.py --snapshot 0.1.4 --file ~/Downloads/Northwake.app.zip --inspect
+```
+
+The script verifies the local SHA-256 first. With `--inspect` it then reads the same file in memory. It never writes archive contents to disk, launches the client or contacts a VPN provider. Without `--online` it makes no network requests.
+
+| Package | What the extra check covers |
+|---|---|
+| Mac | App and widget versions, identifiers, minimum OS, CPU type, helper files and matching copies of the engine |
+| iOS | App and packet tunnel versions, identifiers, minimum OS, device or simulator metadata and CPU slices |
+| Android and TV | Expected package and version strings in the binary manifest, DEX headers and the engine library’s ELF header for each of the three ABIs |
+| Engine sources | Source directory, license file, project manifest and selected source files |
+
+The check cannot validate developer signatures, associate Android strings with individual XML attributes, establish code safety or test connectivity. For a whole release, replace `--file PATH` with `--directory FOLDER` containing all five builds and all three source archives. Unrelated files are ignored.
+
+### Engine sources for 0.1.4
+
+The client repositories contain the app sources and [AGPL-3.0 license](../LICENSE). Each platform release includes a separate source archive for its networking engine. The licenses below apply to the engine projects. Dependencies retain their own notices.
+
+| Platform release | Source file | Engine license |
+|---|---|---|
+| [Mac](https://github.com/eg5or/northwake-macos/releases/tag/v0.1.4) | `veil-core-0.2.7-source.tar.gz` | GPL-3.0-or-later |
+| [iOS](https://github.com/eg5or/northwake-ios/releases/tag/v0.1.4) | `Xray-core-v1.260327.0-source.zip` | MPL-2.0 |
+| [Android](https://github.com/eg5or/northwake-android/releases/tag/v0.1.4) | `veil-core-0.2.8-source.tar.gz` | GPL-3.0-or-later |
+
 ### Mac
 
-[Preview 0.1.4](https://github.com/eg5or/northwake-macos/releases/tag/v0.1.4) checks the selected server through the core’s local `/health` endpoint after startup. For a live switch it reads the selector back before saving your choice. Switches run one at a time and only the latest queued choice is kept. Browsing with the arrow keys or trying a rejected profile leaves the saved server unchanged. The login pin stays independent.
+[Preview 0.1.4](https://github.com/eg5or/northwake-macos/releases/tag/v0.1.4) checks the selected server through the core’s local `/health` endpoint after startup. For a live switch it reads the selector back before saving your choice. During an in-place switch only the latest queued choice is kept. While the core is restarting, clicking a row only highlights it. Browsing with the arrow keys or trying a rejected profile leaves the saved server unchanged. The login pin stays independent.
 
 Before replacing the local proxy, Northwake waits for the old process to exit. A failed restart can still interrupt traffic and require manual reconnection. [Test a server switch](../TESTING.md#mac-server-switching) or [a slow wake](../TESTING.md#after-sleep).
 
@@ -50,9 +79,21 @@ During a live switch the app waits for the service to apply the profile before s
 
 Имя архива для Mac не меняется между выпусками. Для старой сборки укажи её версию, например `python3 scripts/check-releases.py --snapshot 0.1.3 --file ~/Downloads/Northwake.app.zip`. Доступны версии из списка снимков выше. С параметром `--online` скрипт также сверит список с метаданными выпусков GitHub без скачивания сборок.
 
+### Как проверить содержимое
+
+Для проверки нужен Python 3.9 или новее и доверенная копия текущей ветки main. Например, для Mac с Apple Silicon запусти из корня проекта следующую команду.
+
+```sh
+python3 -B scripts/check-releases.py --snapshot 0.1.4 --file ~/Downloads/Northwake.app.zip --inspect
+```
+
+После сверки SHA-256 скрипт проверит содержимое в памяти. На Mac он сверяет версии приложения и виджета, архитектуру, файлы помощника и обе копии ядра. На iPhone и iPad он проверяет версии приложения и расширения, архитектуры и платформу сборки. На Android он ищет строки пакета и версии в манифесте, проверяет заголовки DEX и библиотеки для трёх архитектур. В [архивах сетевых ядер](#engine-sources-for-014) проверяет лицензию, описание проекта и наличие ключевых файлов исходного кода.
+
+Файлы из архива не сохраняются на диск и не запускаются. Без `--online` сеть не нужна. Чтобы проверить сразу весь выпуск, замени `--file ПУТЬ` на `--directory ПАПКА`, где лежат пять сборок и три архива исходников. Скрипт не проверяет подпись разработчика, привязку строк к атрибутам манифеста Android, безопасность кода и работу VPN.
+
 ## Что изменилось на Mac в версии 0.1.4
 
-После запуска клиент сверяет выбранный сервер с ответом ядра на локальный запрос `/health`. При смене сервера без перезапуска он считывает выбор из ядра и только после подтверждения сохраняет его. Переключения выполняются по очереди. Из ожидающих запросов остаётся последний. Перемещение стрелками и отклонённый профиль не меняют сохранённый выбор. Сервер для входа в систему закрепляется отдельно.
+После запуска клиент сверяет выбранный сервер с ответом ядра на локальный запрос `/health`. При смене сервера без перезапуска он считывает выбор из ядра и только после подтверждения сохраняет его. При смене сервера без перезапуска из ожидающих запросов остаётся последний. Во время перезапуска щелчок по строке только перемещает подсветку. Перемещение стрелками и отклонённый профиль не меняют сохранённый выбор. Сервер для входа в систему закрепляется отдельно.
 
 Перед заменой локального прокси клиент ждёт завершения старого процесса. Если новое ядро не запустится, может понадобиться подключение вручную. [Как проверить переключение](../TESTING.md#ru).
 
