@@ -17,7 +17,7 @@ Start with a working connection. Put the device to sleep for one minute. Change 
 
 Measure in the same room and on the same connection. Keep the provider, server, route rules, window size and workload constant. Wait for launch and probes to settle. Record at least three intervals of 30 seconds with the window open, hidden and open with live counters paused. Measure the main process, core and helper separately. Record both directions of background traffic. State whether 100% is one logical core. Compare like-for-like runs and report variation.
 
-### Subscription refresh on Mac, iPhone and iPad
+### Subscription refresh
 
 Use a synthetic profile. On a test server under your control, change its response to a redirect to a new HTTPS address. Decline the redirect first. Verify that the list and selection still work, and that the second host received nothing. Approve once, refresh again and then revoke approval in Sources. Check that the next refresh pauses. Keep test URLs and request logs private.
 
@@ -28,6 +28,12 @@ On Mac, if you enable the option to wait for TUN, start without a tunnel. Time t
 Use a provisioned test device for VPN tests. The simulator is for the interface only. In a manual group, select a node other than the first one. Reorder the test list, refresh and check the same member is selected. Remove that member from the test feed. Check that the app does not connect through a different member on launch. A dynamic group is expected to change members.
 
 Set an explicit route and a DNS resolver to use a test server. Remove the server and try applying the changes. Check for an error and verify the previous tunnel still carries the test traffic. Use a disposable marker in a synthetic log and inspect the copied text and shared output for the marker before sharing any findings.
+
+### Android and TV
+
+Use disposable profiles on a trusted local network. Send two test subscription links from the phone to the TV. Point both at the same new HTTPS host and choose Cancel for the first one. Verify that only the second profile is imported after explicit approval and that the TV did not inherit approvals from the phone. Check that Back dismisses a question and that a remote can reach the Cancel button. Revoke approval from the subscription menu and retry.
+
+On a phone, change the redirect port and trigger an automatic refresh. The existing list should remain usable until you manually review the destination. Repeat with an empty reply, then with the network offline. Check that the selected node stays unchanged.
 
 ### Login
 

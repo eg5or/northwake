@@ -15,6 +15,10 @@ Open-source VPN clients for a Mac that sleeps, a phone that switches networks an
 | iPhone and iPad · 17+ | [Simulator and build artifacts](https://github.com/eg5or/northwake-ios/releases) | [SwiftUI + Xray](https://github.com/eg5or/northwake-ios) | The unsigned archive cannot install directly on a phone. [Sign both targets](https://github.com/eg5or/northwake-ios#signing-for-an-iphone-or-ipad) for real VPN use. |
 | Android and Android TV · 7+ | [Preview APK](https://github.com/eg5or/northwake-android/releases) | [Kotlin + Rust](https://github.com/eg5or/northwake-android) | Debug builds for test devices. ARM64, ARMv7 and x86_64. |
 
+## Where does my subscription key go?
+
+[Preview 0.1.2](releases/) pauses when a provider redirects your subscription to a different HTTPS host or port. You can check the address with your provider while the previous list remains available. Review the [data flow](PRIVACY.md) and try the [redirect test](TESTING.md#subscription-refresh) with a disposable profile.
+
 ## Three things to try
 
 1. **Keep a startup server on Mac.** Select a node, enable auto-connect, then choose *Pin selected server*. Try another exit for a session. The next launch still uses your pin. If the pinned ID disappears, the client leaves the VPN disconnected.
