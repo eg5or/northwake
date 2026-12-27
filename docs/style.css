@@ -18,7 +18,12 @@ body,h1,h2,h3,p,figure,ol { margin: 0 }
 p { color: var(--text); text-wrap: pretty }
 a { color: inherit; text-decoration: none }
 a:hover { text-decoration: underline; text-underline-offset: .25em }
-a:focus-visible,summary:focus-visible,button:focus-visible { outline: 3px solid #337ffc; outline-offset: 5px }
+a:focus-visible,summary:focus-visible,button:focus-visible,#share-url:focus { outline: 3px solid #337ffc; outline-offset: 5px }
+[tabindex="-1"]:focus-visible { outline: 3px solid #337ffc; outline-offset: -3px }
+.sr-only,#share-status:empty {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  white-space: nowrap; clip-path: inset(50%); margin: 0;
+}
 a,summary,button { touch-action: manipulation }
 img { display: block }
 .i { flex: none; vertical-align: middle }
@@ -118,7 +123,7 @@ article:last-child { padding-right: 0 }
 }
 .cpu-chart dd::before { content: ""; height: 13px; border-radius: 0 3px 3px 0; background: #8da1bd }
 .cpu-chart dd:last-child { color: var(--teal) }
-.cpu-chart dd:last-child::before { background: var(--teal); width: calc(100% * 1.46 / 31.06) }
+.cpu-chart dd:last-child::before { background: var(--teal); width: calc(100% * 1.87 / 33.59) }
 .trial,#share-status { grid-column: 1 / -1 }
 .trial { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 25px; padding-top: 24px; border-top: 1px solid var(--rule) }
 .trial p { flex: 1 1 310px }
@@ -130,23 +135,30 @@ article:last-child { padding-right: 0 }
 }
 #share:hover { border-color: var(--teal); color: var(--teal); background: #e6f4f3 }
 #share-status { margin-top: -15px; font-size: .92rem; color: var(--teal); text-align: right; overflow-wrap: anywhere; user-select: text }
-#share-status:empty { display: none }
+#share-url {
+  grid-column: 1 / -1; justify-self: end; width: min(100%, 28rem); min-width: 0;
+  margin-top: -12px; padding: 10px; font: inherit; color: var(--ink);
+  border: 1px solid var(--teal); border-radius: 8px; background: white;
+}
 #start { background: #e6f4f3 }
+#start p + p { margin-top: 16px }
+#start a { color: var(--teal); font-weight: 610; text-decoration: underline; text-underline-offset: .21em }
 .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 9% }
 .split h2 + p { max-width: 26em; margin-top: 22px; font-size: 1.06rem }
 ol { list-style: none; padding: 0; counter-reset: step }
 li { position: relative; counter-increment: step; padding-left: 56px }
 li + li { margin-top: 34px }
-li::before { content: counter(step); position: absolute; left: 0; top: -3px; width: 32px; height: 32px; border-radius: 50%; color: var(--teal); display: grid; place-items: center; border: 1px solid #68b7b2; font-weight: 640 }
+li::before { content: counter(step); content: counter(step) / ""; position: absolute; left: 0; top: -3px; width: 32px; height: 32px; border-radius: 50%; color: var(--teal); display: grid; place-items: center; border: 1px solid #68b7b2; font-weight: 640 }
 li p { margin-top: 9px }
 details { border-bottom: 1px solid var(--rule); scroll-margin-top: 2rem }
 details:first-child { border-top: 1px solid var(--rule) }
 summary { display: flex; align-items: center; gap: 22px; justify-content: space-between; font-size: 1.14rem; font-weight: 590; line-height: 1.42; padding: 21px 0; list-style: none; letter-spacing: -.022em; cursor: pointer }
 summary::-webkit-details-marker { display: none }
-summary::after { content: '+'; color: var(--teal); font-weight: 400; font-size: 1.55rem; line-height: 1 }
-details[open] summary::after { content: '−' }
+summary::after { content: '+'; content: '+' / ""; color: var(--teal); font-weight: 400; font-size: 1.55rem; line-height: 1 }
+details[open] summary::after { content: '−'; content: '−' / "" }
 details[open] summary,summary:hover { color: var(--teal) }
 details p { padding-bottom: 25px; padding-right: 20px }
+details a { text-decoration: underline; text-underline-offset: .2em }
 footer .bar { min-height: 136px }
 footer p { color: #a9bfd5; margin-right: auto }
 footer p a { text-decoration: underline; text-underline-offset: 3px }
@@ -155,6 +167,7 @@ footer p a { text-decoration: underline; text-underline-offset: 3px }
   #performance { margin-top: 10px }
   .trial p { flex-basis: 100% }
   #share-status { text-align: left }
+  #share-url { justify-self: start }
   :root { --gutter: 4.7vw }
   .bar { gap: 14px }
   .actions { font-size: .93rem; gap: 17px }

@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/northwake.png" width="116" alt="Northwake"></p>
 <h1 align="center">Northwake</h1>
 <p align="center"><strong>One subscription. Your choice of client.</strong></p>
-<p align="center"><a href="README.ru.md">По-русски</a> · <a href="https://eg5or.github.io/northwake/">Download guide</a> · <a href="releases/">Files and checksums</a> · <a href="https://github.com/eg5or/northwake/discussions">Discuss</a> · <a href="TESTING.md">Help test</a> · <a href="PRIVACY.md">Privacy</a></p>
+<p align="center"><a href="README.ru.md">По-русски</a> · <a href="https://eg5or.github.io/northwake/">Download guide</a> · <a href="releases/">Files and checksums</a> · <a href="START.md">First connection</a> · <a href="https://github.com/eg5or/northwake/discussions">Discuss</a> · <a href="TESTING.md">Help test</a> · <a href="PRIVACY.md">Privacy</a></p>
 
 Open-source VPN clients for a Mac that sleeps, a phone that switches networks and a TV that rarely gets a keyboard. Import a whole provider subscription and choose a server. Northwake has no built-in accounts or VPN servers.
 

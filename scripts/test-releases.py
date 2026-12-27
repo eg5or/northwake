@@ -106,6 +106,24 @@ class ReleaseTests(unittest.TestCase):
                 self.assertTrue(all(v == version for v in versions.values()))
                 self.assertEqual(len(entries), len(manifest.read_text(encoding="utf-8").splitlines()))
 
+    def test_setup_guides_use_one_shared_release_even_between_client_updates(self):
+        versions, _ = CHECK["catalog"](TABLE, MANIFEST)
+        shared = CHECK["snapshot_links"](dict(versions, android="999.0.0"), ROOT / "releases")
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ("START.md", "START.ru.md"):
+                guide = ROOT / name
+                CHECK["setup_guide"](shared, guide)
+                data = guide.read_text(encoding="utf-8")
+                temp = Path(folder) / name
+                for target in [shared, f"releases/{shared}/SHA256SUMS", f"releases/{shared}/)",
+                               "macos/tree", "ios/tree", "ios/releases", "macos/releases",
+                               "android/releases", "#build-and-verify", "#signing-for-an-iphone-or-ipad"]:
+                    with self.subTest(guide=name, altered=target):
+                        self.assertIn(target, data)
+                        temp.write_text(data.replace(target, "broken", 1), encoding="utf-8")
+                        with self.assertRaises(ValueError):
+                            CHECK["setup_guide"](shared, temp)
+
     def test_localized_links_and_labels(self):
         versions, _ = CHECK["catalog"](TABLE, MANIFEST)
         shared = CHECK["snapshot_links"](versions, ROOT / "releases")

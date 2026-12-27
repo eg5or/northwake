@@ -135,6 +135,26 @@ def device_links(versions, path):
             raise ValueError(f"Stale {client} download in {path}")
 
 
+def setup_guide(version, path):
+    """Keep the signing, download and checksum instructions on one shared release."""
+    text = path.read_text(encoding="utf-8")
+    heading = text.split("\n", 1)[0]
+    if re.findall(r"\d+\.\d+\.\d+", heading) != [version]:
+        raise ValueError(f"Stale guide title in {path}")
+    links = re.findall(r"\]\(([^)]+)\)", text)
+    snapshot = f"releases/{version}/"
+    if sorted(x for x in links if x.startswith("releases/")) != [snapshot, snapshot + "SHA256SUMS"]:
+        raise ValueError(f"Wrong snapshot or checksums in {path}")
+    prefix = "https://github.com/eg5or/northwake-"
+    required = [f"{prefix}{app}/releases/tag/v{version}" for app in ("macos", "ios", "android")]
+    required.extend([
+        f"{prefix}ios/tree/v{version}#signing-for-an-iphone-or-ipad",
+        f"{prefix}macos/tree/v{version}#build-and-verify",
+    ])
+    if sorted(x for x in links if x.startswith(prefix)) != sorted(required):
+        raise ValueError(f"Wrong client downloads or build instructions in {path}")
+
+
 def verify_file(path, sums):
     """Hash the chosen archive without opening it as a package or executing it."""
     expected = sums.get(path.name)
@@ -192,6 +212,8 @@ if __name__ == "__main__":
             shared = snapshot_links(versions, DIRECTORY)
             if set(versions.values()) == {shared} and snapshot_catalog(DIRECTORY, shared)[1] != sums:
                 raise ValueError("Current and versioned checksum lists disagree")
+            for guide in ("START.md", "START.ru.md"):
+                setup_guide(shared, DIRECTORY.parent / guide)
             for file in ("README.md", "README.ru.md", "docs/index.html", "docs/ru/index.html"):
                 device_links(versions, DIRECTORY.parent / file)
                 overview_link(shared, DIRECTORY.parent / file)

@@ -1,10 +1,14 @@
 # Field testing
 
-Use a test subscription. Keep a second way to reach the internet. Verify the installer against the published archive checksum before use. Do not disable system security features. If macOS blocks an archive, build the published source with Xcode.
+Follow the [setup guide for your device](START.md) with a test subscription. Keep a second way to reach the internet. Verify the installer against the published archive checksum before use. Do not disable system security features. If macOS blocks an archive, build the published source with Xcode.
 
 From a trusted checkout, `python3 scripts/check-releases.py` checks the current release tables, both website languages and the list of archive names. Use `--file PATH` to verify your local archive. For a previous common release add `--snapshot 0.1.3`, replacing the version as needed. [More examples](releases/README.md).
 
 The [release checks](.github/workflows/release-checks.yml) run offline tests on pushes and pull requests. A manual run also compares the current lists with the public GitHub release metadata. Neither check installs an app.
+
+### Website checks
+
+With Node.js, Playwright and its Chromium browser already installed, run `node scripts/test-website.cjs`. The test serves both languages from the local `docs` directory in an offline context. It checks release cards, the setup guide link, keyboard navigation, FAQ focus after language changes and layout at 12 viewport widths. Sharing and copying use simulated APIs. Screen readers and native device share sheets still need manual testing.
 
 ## A reproducible report
 
@@ -31,6 +35,8 @@ Start with a working connection. Put the device to sleep for one minute. Change 
 On Mac, try two passes, first with external wake checks disabled, then with them enabled if you consent to requests to Apple and Cloudflare. Let Wi-Fi take longer than 15 seconds to rejoin. Record when the interface returns, when requests work again, whether the server changes and whether manual intervention was needed. Repeat while switching to another network during wake. Leave addresses and provider details out of the report.
 
 ### CPU
+
+To measure the Mac window in isolation, follow the [0.1.0 and 0.1.4 benchmark](https://github.com/eg5or/northwake-macos/blob/main/PERFORMANCE.md). It exercises 196 synthetic servers, with no VPN session. Report the two versions, per-run results and medians together. For a live test use the separate procedure below.
 
 Measure in the same room and on the same connection. Keep the provider, server, route rules, window size and workload constant. Wait for launch and probes to settle. Record at least three intervals of 30 seconds with the window open, hidden and open with live counters paused. Measure the main process, core and helper separately. Record both directions of background traffic. State whether 100% is one logical core. Compare like-for-like runs and report variation.
 
@@ -75,7 +81,7 @@ Use a disposable local account or a test device. Pin a working server and turn o
 
 Из доверенной копии репозитория запусти `python3 scripts/check-releases.py --file ПУТЬ`. Для предыдущего общего выпуска добавь параметр с его версией, например `--snapshot 0.1.3`. Это важно для Mac, где разные сборки имеют одинаковые имена файлов. [Примеры проверки](releases/README.md#как-проверить-один-архив).
 
-Используй тестовую подписку и оставь запасной способ выйти в интернет. Сравни три вещи — сохранённый выбор, активный сервер и фактический маршрут запроса до своего тестового сервиса.
+Для [первого подключения](START.ru.md) используй тестовую подписку и оставь запасной способ выйти в интернет. Сравни три вещи — сохранённый выбор, активный сервер и фактический маршрут запроса до своего тестового сервиса.
 
 - На **Android и Android TV** проверь запуск версии 0.1.4 при выключенном VPN. Если служба не успела получить конфигурацию до завершения процесса или истечения срока запроса, открой приложение и подключись заново. В тестах `Scripts/service-tests` репозитория Android проверь, что просроченный и повторно предъявленный идентификаторы не запускают туннель.
 - Подключись к A, выбери B и проверь, что после смены сети клиент не вернулся к A. На паузе выбери A. Ядро должно запуститься только после возобновления VPN. Если есть профиль, который ядро отклоняет при запуске, попробуй переключиться на него. Запиши отдельно, остался ли выбран A и восстановился ли через него трафик. Недоступность сайта сама по себе не означает ошибку запуска.
@@ -86,5 +92,7 @@ Use a disposable local account or a test device. Pin a working server and turn o
 - Вернись на A. Нажми B и сразу снова A. Проверь, что сохранён и активен A и запрос идёт через него. Повтори в TUN и через системный прокси с приложением, которое его использует. Затем измени правило, чтобы потребовался перезапуск ядра, и смени сервер. При сбое автоматический возврат не гарантирован. Запиши, пришлось ли подключаться вручную.
 - Пока работает A, добавь активное правило с выходом через тестовый сервер C. Удали C из тестовой подписки, обнови список и убедись, что правило всё ещё ссылается на него. Попробуй подключиться к B. Ожидается предупреждение до замены конфигурации. Проверь, что A остался выбран и через него идёт трафик. Восстанови правило.
 - На **Mac** после сна дай Wi-Fi подключиться с задержкой. Замерь время с появления сети до первого успешного запроса. При следующем входе отмени ожидание автоподключения в меню и проверь, что при появлении сети VPN остался выключен.
+
+Нагрузку окна на Mac можно [измерить без подключения к VPN](https://github.com/eg5or/northwake-macos/blob/main/PERFORMANCE.md). Для проверки с трафиком сохрани один и тот же сервер, правила и размер окна. Проведи по три замера по 30 секунд с открытым окном, со скрытым и с приостановленными счётчиками. Запиши отдельно нагрузку клиента, ядра, помощника и WindowServer.
 
 В [обсуждениях](https://github.com/eg5or/northwake/discussions) укажи версии клиента и ОС, тип устройства, последовательность действий и результат. Замени имена серверов на A и B. Не публикуй адреса, данные профиля, ссылки, QR-коды и журналы.
