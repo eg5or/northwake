@@ -5,27 +5,31 @@
 
 Open-source VPN clients for a Mac that sleeps, a phone that switches networks and a TV that rarely gets a keyboard. Import a whole provider subscription and choose a server. Northwake has no built-in accounts or VPN servers.
 
-**Developer previews.** Use disposable test profiles. Each app has its own storage and can be installed alongside Veil. Only use one full-device VPN at a time.
+**[Developer previews 0.1.3](releases/0.1.3/)** focus on switching servers and recovering after network changes. Use disposable test profiles. Each app has its own storage and can be installed alongside Veil. Only use one full-device VPN at a time.
 
 ## Pick a device
 
 | Device | Try it | Source | Current limits |
 |---|---|---|---|
-| Mac · macOS 14+ | [Apple Silicon and Intel](https://github.com/eg5or/northwake-macos/releases) | [SwiftUI + Rust](https://github.com/eg5or/northwake-macos) | Ad hoc signatures. No Apple notarization. TUN requires an administrator-approved helper. |
-| iPhone and iPad · 17+ | [Simulator and build artifacts](https://github.com/eg5or/northwake-ios/releases) | [SwiftUI + Xray](https://github.com/eg5or/northwake-ios) | The unsigned archive cannot install directly on a phone. [Sign both targets](https://github.com/eg5or/northwake-ios#signing-for-an-iphone-or-ipad) for real VPN use. |
-| Android and Android TV · 7+ | [Preview APK](https://github.com/eg5or/northwake-android/releases) | [Kotlin + Rust](https://github.com/eg5or/northwake-android) | Debug builds for test devices. ARM64, ARMv7 and x86_64. |
+| Mac · macOS 14+ | [0.1.3 · Apple Silicon and Intel](https://github.com/eg5or/northwake-macos/releases/tag/v0.1.3) | [SwiftUI + Rust](https://github.com/eg5or/northwake-macos) | Ad hoc signatures. No Apple notarization. TUN requires an administrator-approved helper. |
+| iPhone and iPad · 17+ | [0.1.3 · Simulator and build artifacts](https://github.com/eg5or/northwake-ios/releases/tag/v0.1.3) | [SwiftUI + Xray](https://github.com/eg5or/northwake-ios) | The unsigned archive cannot install directly on a phone. [Sign both targets](https://github.com/eg5or/northwake-ios/tree/v0.1.3#signing-for-an-iphone-or-ipad) for real VPN use. |
+| Android and Android TV · 7+ | [0.1.3 · Preview APK](https://github.com/eg5or/northwake-android/releases/tag/v0.1.3) | [Kotlin + Rust](https://github.com/eg5or/northwake-android) | Debug builds for test devices. ARM64, ARMv7 and x86_64. |
+
+## What to try in 0.1.3
+
+- **[Android and TV](TESTING.md#android-and-tv)** · Switch servers with VPN active. The app saves the choice once the service applies the change. A switch cancels pending recovery of the old server. If the new profile fails to start, the service tries to restore the previous one. Choosing a profile while paused leaves the engine off.
+- **[iPhone and iPad](TESTING.md#iphone-and-ipad)** · The app matches each switch to the tunnel extension’s reply. Check the active server after a Wi-Fi to cellular handoff. You can also cancel an individual subscription update.
+- **[Mac](TESTING.md#after-sleep)** · Let Wi-Fi return slowly after sleep. Northwake waits for the physical interface and discards results from the previous network. An optional TUN check tests two HTTPS endpoints. After two failed rounds Northwake tries one reconnect.
 
 ## Where does my subscription key go?
 
 Each client starting with [preview 0.1.2](releases/0.1.2/) pauses when a provider redirects your subscription to a different HTTPS host or port. You can check the address with your provider while the previous list remains available. Review the [data flow](PRIVACY.md) and try the [redirect test](TESTING.md#subscription-refresh) with a disposable profile.
 
-[iPhone and iPad preview 0.1.3](https://github.com/eg5or/northwake-ios/releases/tag/v0.1.3) matches each switch to the extension’s reply and lets you cancel one subscription update. [Sign both targets](https://github.com/eg5or/northwake-ios/tree/v0.1.3#signing-for-an-iphone-or-ipad) for a VPN test on a device.
+## Start quietly on Mac
 
-## Three things to try
+Select a node, enable auto-connect, then choose *Pin selected server*. The next launch uses your pin even if you try another exit for a session. If the pinned ID disappears, the client leaves the VPN disconnected. You can cancel the wait for Wi-Fi from the menu or widget.
 
-1. **Keep a startup server on Mac.** Select a node, enable auto-connect, then choose *Pin selected server*. Try another exit for a session. The next launch still uses your pin. If the pinned ID disappears, the client leaves the VPN disconnected.
-2. **Check a connection after sleep.** [Mac 0.1.3](https://github.com/eg5or/northwake-macos/releases/tag/v0.1.3) waits for the physical interface and discards results from an old network. The optional Mac TUN check tests two HTTPS endpoints. After two failed rounds Northwake tries one reconnect. The mobile clients respond to network changes. [Here is how to reproduce a handover](TESTING.md).
-3. **Run quietly.** On Mac, use *Settings → Northwake* to launch in the menu bar and pause live counters. Enable *Launch at login* in General separately.
+Use *Settings → Northwake* to launch in the menu bar and pause live counters. Enable *Launch at login* in General separately.
 
 ## Test in public, keep credentials private
 

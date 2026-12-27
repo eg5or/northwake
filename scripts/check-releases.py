@@ -55,6 +55,26 @@ def catalog(table, manifest):
     return versions, sums
 
 
+def device_links(versions, path):
+    """The bilingual device tables and download cards should point to the listed tags."""
+    text = path.read_text(encoding="utf-8")
+    if path.suffix == ".md":
+        table = "\n".join(line for line in text.splitlines() if line.startswith("|"))
+        links = re.findall(r"\[([^\]]+)\]\(([^)]+)\)", table)
+    else:
+        cards = re.findall(r"<article\b[^>]*>(.*?)</article>", text, re.S)
+        links = re.findall(r'<a\b[^>]*href="([^"]+)"[^>]*>([^<]*)', "\n".join(cards))
+        links = [(label, url) for url, label in links]
+    for client, version in versions.items():
+        base = f"https://github.com/eg5or/northwake-{client}/releases"
+        matches = [(label, url) for label, url in links if url.startswith(base)]
+        if len(matches) != 1:
+            raise ValueError(f"{path.name} needs a single {client} release link")
+        label, url = matches[0]
+        if url != f"{base}/tag/v{version}" or re.findall(r"\d+\.\d+\.\d+", label) != [version]:
+            raise ValueError(f"Stale {client} download in {path}")
+
+
 def published(versions):
     result = {}
     for client, version in versions.items():
@@ -83,6 +103,8 @@ if __name__ == "__main__":
         (DIRECTORY / "README.md").read_text(encoding="utf-8"),
         (DIRECTORY / "SHA256SUMS").read_text(encoding="utf-8"),
     )
+    for file in ("README.md", "README.ru.md", "docs/index.html", "docs/ru/index.html"):
+        device_links(versions, DIRECTORY.parent / file)
     if args.online:
         remote = published(versions)
         diff = {name for name in sums.keys() | remote.keys() if sums.get(name) != remote.get(name)}

@@ -58,6 +58,7 @@ em { display: block; color: var(--mint); font-style: normal }
 .actions a { gap: 9px; min-height: 48px }
 .actions .button { background: var(--mint); color: #032333; padding: 14px 22px; gap: 16px; border-radius: 12px }
 .button:hover { background: #a4ffef }
+small a { color: #84f9e6; text-decoration: underline; text-underline-offset: .21em }
 small { display: block; color: #acbed1; margin-top: 15px; font-size: .875rem }
 figure { position: relative; display: grid; justify-items: center; align-content: center; isolation: isolate }
 figure::before {

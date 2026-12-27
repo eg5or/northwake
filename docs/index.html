@@ -57,7 +57,7 @@
             <a href="#builds" class="button">Choose a device <svg aria-hidden="true" class="i i-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3V21M4 13l8 8 8-8"/></svg></a>
             <a href="#start" class="secondary">Quick start <svg aria-hidden="true" class="i i-out" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
           </div>
-          <small>Developer preview. Use a test subscription.</small>
+          <small><a href="https://github.com/eg5or/northwake/releases/tag/v0.1.3">Developer preview 0.1.3</a> · Use a test subscription.</small>
         </div>
         <figure>
           <div class="phone"><img src="assets/ios-en.webp" width="660" height="1435" fetchpriority="high" alt="Northwake on iOS, showing the Add subscription button"></div>
@@ -75,7 +75,7 @@
           <p>Pin a server at login, start in the menu bar and choose between TUN and System Proxy.</p>
           <p class="notice"><svg aria-hidden="true" class="i i-info" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg><span>Ad hoc signature. Apple has not notarized these builds. If blocked, build from source.</span></p>
           <div class="client-links">
-            <a href="https://github.com/eg5or/northwake-macos/releases" aria-label="Builds for Mac">GitHub releases <svg aria-hidden="true" class="i i-out" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
+            <a href="https://github.com/eg5or/northwake-macos/releases/tag/v0.1.3" aria-label="Builds for Mac">Release 0.1.3 <svg aria-hidden="true" class="i i-out" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
             <a href="https://github.com/eg5or/northwake-macos" aria-label="Source code for Mac">Source</a>
           </div>
         </article>
@@ -85,7 +85,7 @@
           <p>Scan a subscription QR code, configure split routing and see when the tunnel last restarted.</p>
           <p class="notice"><svg aria-hidden="true" class="i i-info" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg><span>Simulator is for UI only. The unsigned archive cannot install directly. Build and sign in Xcode.</span></p>
           <div class="client-links">
-            <a href="https://github.com/eg5or/northwake-ios/releases" aria-label="Builds for iPhone & iPad">GitHub releases <svg aria-hidden="true" class="i i-out" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
+            <a href="https://github.com/eg5or/northwake-ios/releases/tag/v0.1.3" aria-label="Builds for iPhone & iPad">Release 0.1.3 <svg aria-hidden="true" class="i i-out" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
             <a href="https://github.com/eg5or/northwake-ios" aria-label="Source code for iPhone & iPad">Source</a>
           </div>
         </article>
@@ -95,7 +95,7 @@
           <p>Route selected apps through the VPN. When the network returns, Android signals the tunnel to refresh without a polling timer.</p>
           <p class="notice"><svg aria-hidden="true" class="i i-info" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg><span>Debug APK signed with a development key. Use disposable profiles only.</span></p>
           <div class="client-links">
-            <a href="https://github.com/eg5or/northwake-android/releases" aria-label="Builds for Android & TV">GitHub releases <svg aria-hidden="true" class="i i-out" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
+            <a href="https://github.com/eg5or/northwake-android/releases/tag/v0.1.3" aria-label="Builds for Android & TV">Release 0.1.3 <svg aria-hidden="true" class="i i-out" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
             <a href="https://github.com/eg5or/northwake-android" aria-label="Source code for Android & TV">Source</a>
           </div>
         </article>
@@ -154,9 +154,14 @@
           <p>No. You need a Mac with Xcode and an Apple Developer team that can sign both the app and its tunnel extension with Network Extensions and App Groups. <a href="https://github.com/eg5or/northwake-ios#signing-for-an-iphone-or-ipad">Signing guide <svg aria-hidden="true" class="i i-out" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5H19V18"/></svg></a></p>
           <p>In <a href="https://github.com/eg5or/northwake-ios/releases/tag/v0.1.3">preview 0.1.3</a> the extension confirms a switch after applying routes and starting the engine. The simulator can show the interface. A VPN test requires a signed build on a device.</p>
         </details>
+        <details id="android">
+          <summary>How can I check a server switch on Android and TV?</summary>
+          <p>Connect to one test server, then choose a second. In <a href="https://github.com/eg5or/northwake-android/releases/tag/v0.1.3">preview 0.1.3</a>, the client waits for the VPN service to apply the change before saving your choice. If the replacement fails to start, the service tries to restore the previous settings. While paused, only the profile choice changes.</p>
+          <p>A restart can interrupt traffic. Check the actual route to a test service you control. The <a href="https://github.com/eg5or/northwake/blob/v0.1.3/TESTING.md#android-and-tv">test guide</a> covers cancellation and recovery.</p>
+        </details>
         <details id="redirects">
           <summary>Why did a subscription update pause?</summary>
-          <p>Since 0.1.2, Northwake asks before sending your link to a new HTTPS host or port. The new host could receive the key in that link. Verify the destination with your provider, then open the warning next to your subscription. The previous list stays available. See how to review or revoke permissions on <a href="https://github.com/eg5or/northwake-macos/tree/v0.1.3#when-a-provider-redirects-an-update">Mac</a>, <a href="https://github.com/eg5or/northwake-ios/tree/v0.1.3#subscription-redirects">iPhone and iPad</a> or <a href="https://github.com/eg5or/northwake-android/tree/v0.1.2#when-an-update-asks-for-another-address">Android and TV</a>.</p>
+          <p>Since 0.1.2, Northwake asks before sending your link to a new HTTPS host or port. The new host could receive the key in that link. Verify the destination with your provider, then open the warning next to your subscription. The previous list stays available. See how to review or revoke permissions on <a href="https://github.com/eg5or/northwake-macos/tree/v0.1.3#when-a-provider-redirects-an-update">Mac</a>, <a href="https://github.com/eg5or/northwake-ios/tree/v0.1.3#subscription-redirects">iPhone and iPad</a> or <a href="https://github.com/eg5or/northwake-android/tree/v0.1.3#when-an-update-asks-for-another-address">Android and TV</a>.</p>
         </details>
         <details id="startup">
           <summary>How do I connect to a specific server at login on Mac?</summary>
