@@ -57,7 +57,7 @@
             <a href="#builds" class="button">Выбрать устройство <svg aria-hidden="true" class="i i-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3V21M4 13l8 8 8-8"/></svg></a>
             <a href="#start" class="secondary">Быстрый старт <svg aria-hidden="true" class="i i-out" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
           </div>
-          <small><a href="https://github.com/eg5or/northwake/releases/tag/v0.1.3">Обзор версии 0.1.3</a> · Используйте тестовую подписку.</small>
+          <small><a href="https://github.com/eg5or/northwake/releases/tag/v0.1.4">Обзор версии 0.1.4</a> · Используйте тестовую подписку.</small>
         </div>
         <figure>
           <div class="phone"><img src="../assets/ios-ru.webp" width="660" height="1435" fetchpriority="high" alt="Первый запуск Northwake на iOS и кнопка «Добавить подписку»"></div>
@@ -95,7 +95,7 @@
           <p>Выберите приложения для VPN. При возвращении сети клиент обновит туннель по сигналу Android без опроса по таймеру.</p>
           <p class="notice"><svg aria-hidden="true" class="i i-info" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg><span>Отладочный APK подписан тестовым ключом. Используйте только временные профили.</span></p>
           <div class="client-links">
-            <a href="https://github.com/eg5or/northwake-android/releases/tag/v0.1.3" aria-label="Сборки для Android и ТВ">Версия 0.1.3 <svg aria-hidden="true" class="i i-out" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
+            <a href="https://github.com/eg5or/northwake-android/releases/tag/v0.1.4" aria-label="Сборки для Android и ТВ">Версия 0.1.4 <svg aria-hidden="true" class="i i-out" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5H19V18"/></svg></a>
             <a href="https://github.com/eg5or/northwake-android" aria-label="Исходный код для Android и ТВ">Код</a>
           </div>
         </article>
@@ -155,13 +155,13 @@
           <p>В <a href="https://github.com/eg5or/northwake-ios/releases/tag/v0.1.4">версии 0.1.4</a> при выключенном VPN нажатие на строку сразу сохраняет выбор. При подключении через меню и смене участника активной ручной группы клиент ждёт подтверждения сервера и версии профиля. Проверка VPN на устройстве с подписанной сборкой ещё предстоит.</p>
         </details>
         <details id="android">
-          <summary>Как проверить смену сервера на Android и ТВ?</summary>
-          <p>Подключитесь к тестовому серверу и выберите второй. В <a href="https://github.com/eg5or/northwake-android/releases/tag/v0.1.3">версии 0.1.3</a> приложение ждёт подтверждения от службы VPN, прежде чем сохранить новый выбор. При ошибке запуска служба пробует вернуть прежние настройки. На паузе меняется только выбранный профиль.</p>
-          <p>При перезапуске связь может прерваться. Проверьте маршрут до своего тестового сервиса. В <a href="https://github.com/eg5or/northwake/blob/v0.1.3/TESTING.md#ru">инструкции</a> есть сценарии проверки отмены и восстановления.</p>
+          <summary>Что делать, если VPN на Android или ТВ не запустился?</summary>
+          <p>В <a href="https://github.com/eg5or/northwake-android/releases/tag/v0.1.4">версии 0.1.4</a> служба VPN забирает конфигурацию из памяти приложения по одноразовому идентификатору. Если процесс завершился или срок запроса истёк до получения конфигурации, откройте приложение и подключитесь снова.</p>
+          <p>При смене сервера приложение сохраняет выбор после подтверждения от службы VPN. Проверьте маршрут до своего тестового сервиса. В <a href="https://github.com/eg5or/northwake/blob/v0.1.4/TESTING.md#ru">инструкции</a> есть сценарии проверки запуска и восстановления.</p>
         </details>
         <details id="redirects">
           <summary>Почему обновление подписки приостановилось?</summary>
-          <p>Начиная с версии 0.1.2 Northwake просит разрешение на переход, когда провайдер меняет адрес HTTPS или порт. Новый получатель может увидеть ключ из ссылки подписки. Сверьте адрес с провайдером и нажмите на предупреждение у подписки. Старый список серверов сохранится. Посмотрите, как проверить адрес и отозвать разрешение на <a href="https://github.com/eg5or/northwake-macos/blob/v0.1.4/README.ru.md#если-подписка-перенаправляет-на-другой-адрес">Mac</a>, <a href="https://github.com/eg5or/northwake-ios/blob/v0.1.4/README.md#обновление-подписки-на-iphone-и-ipad">iPhone и iPad</a> или <a href="https://github.com/eg5or/northwake-android/blob/v0.1.3/README.ru.md#если-подписка-меняет-адрес">Android и ТВ</a>.</p>
+          <p>Начиная с версии 0.1.2 Northwake просит разрешение на переход, когда провайдер меняет адрес HTTPS или порт. Новый получатель может увидеть ключ из ссылки подписки. Сверьте адрес с провайдером и нажмите на предупреждение у подписки. Старый список серверов сохранится. Посмотрите, как проверить адрес и отозвать разрешение на <a href="https://github.com/eg5or/northwake-macos/blob/v0.1.4/README.ru.md#если-подписка-перенаправляет-на-другой-адрес">Mac</a>, <a href="https://github.com/eg5or/northwake-ios/blob/v0.1.4/README.md#обновление-подписки-на-iphone-и-ipad">iPhone и iPad</a> или <a href="https://github.com/eg5or/northwake-android/blob/v0.1.4/README.ru.md#если-подписка-меняет-адрес">Android и ТВ</a>.</p>
         </details>
         <details id="mac-switch">
           <summary>Когда Mac запоминает новый сервер?</summary>

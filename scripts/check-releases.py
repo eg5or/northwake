@@ -1,4 +1,4 @@
-"""Cross-check the current download table and SHA-256 manifest without fetching binaries."""
+"""Verify current or versioned Northwake archives without fetching binaries."""
 
 import argparse
 import hashlib
@@ -14,11 +14,11 @@ ROWS = {
     "macOS 14+ · Intel": ("macos", "Northwake-x86_64.app.zip"),
     "Android and TV 7+": ("android", "Northwake-{}-android-debug.apk"),
     "iOS Simulator": ("ios", "Northwake-{}-iOS-Simulator.app.zip"),
-    "iPhone and iPad 17+": ("ios", None),
+    "iPhone and iPad 17+": ("ios", "Northwake-{}-iOS-Unsigned.app.zip"),
 }
 
 
-def catalog(table, manifest):
+def parse_checksums(manifest):
     sums = {}
     for line in manifest.splitlines():
         match = re.fullmatch(r"([a-f0-9]{64})  ([a-zA-Z0-9_.-]+)", line)
@@ -26,6 +26,28 @@ def catalog(table, manifest):
             raise ValueError(f"Invalid or duplicate checksum entry: {line}")
         sums[match[2]] = "sha256:" + match[1]
 
+    return sums
+
+
+def snapshot_catalog(directory, version):
+    """Match an older download to its own release. Mac filenames are reused."""
+    if not re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+", version):
+        raise ValueError("Expected a numeric snapshot version such as 0.1.3")
+    folder = directory / version
+    manifest = folder / "SHA256SUMS"
+    if not manifest.is_file():
+        raise ValueError(f"No published checksum list for snapshot {version} in this checkout")
+    sums = parse_checksums(manifest.read_text(encoding="utf-8"))
+    versions = {}
+    for client, pattern in ROWS.values():
+        versions[client] = version
+        if pattern.format(version) not in sums:
+            raise ValueError(f"Missing or mismatched {client} archive in snapshot {version}")
+    return versions, sums
+
+
+def catalog(table, manifest):
+    sums = parse_checksums(manifest)
     versions = {}
     seen = set()
     for line in table.splitlines():
@@ -40,20 +62,57 @@ def catalog(table, manifest):
         if not label:
             raise ValueError(f"Expected a version link for {platform}")
         version, url = label.groups()
-        target = f"releases/tag/v{version}" if pattern else f"tree/v{version}#signing-for-an-iphone-or-ipad"
+        target = f"releases/tag/v{version}"
+        if platform == "iPhone and iPad 17+":
+            target = f"tree/v{version}#signing-for-an-iphone-or-ipad"
         if url != f"https://github.com/eg5or/northwake-{client}/{target}":
             raise ValueError(f"Wrong link for {platform} {version}")
         if versions.setdefault(client, version) != version:
             raise ValueError(f"Inconsistent versions for {client}")
-        if pattern:
-            name = pattern.format(version)
-            if file != f"`{name}`" or name not in sums:
-                raise ValueError(f"Expected file and checksum for {name}")
+        name = pattern.format(version)
+        if file != f"`{name}`" or name not in sums:
+            raise ValueError(f"Expected file and checksum for {name}")
     if seen != ROWS.keys():
         raise ValueError(f"Missing platforms: {ROWS.keys() - seen}")
-    if f"Northwake-{versions['ios']}-iOS-Unsigned.app.zip" not in sums:
-        raise ValueError("Missing unsigned iOS checksum")
     return versions, sums
+
+
+def snapshot_links(versions, directory):
+    """Clients may ship individually between common releases."""
+    def components(version):
+        return tuple(map(int, version.split(".")))
+
+    snapshots = [p.name for p in directory.iterdir()
+                 if p.is_dir() and re.fullmatch(r"\d+\.\d+\.\d+", p.name)]
+    if not snapshots:
+        raise ValueError("Missing shared release snapshot")
+    version = max(snapshots, key=components)
+    if any(components(v) < components(version) for v in versions.values()):
+        raise ValueError("A client version predates the shared release")
+    if len(set(versions.values())) == 1 and version not in versions.values():
+        raise ValueError("Missing snapshot for the current shared release")
+    table = (directory / "README.md").read_text(encoding="utf-8")
+    if f"[{version} snapshot]({version}/)" not in table:
+        raise ValueError("Missing current snapshot link")
+    notes = (directory / version / "README.md").read_text(encoding="utf-8")
+    tags = re.findall(r"\]\((https://github\.com/eg5or/northwake-[^/]+/releases/tag/[^)]+)\)", notes)
+    expected = {f"https://github.com/eg5or/northwake-{app}/releases/tag/v{version}" for app in versions}
+    if set(tags) != expected:
+        raise ValueError(f"Stale client links in snapshot {version}")
+    return version
+
+
+def overview_link(version, path):
+    """The release notes are shared, even when individual downloads are newer."""
+    text = path.read_text(encoding="utf-8")
+    if path.suffix == ".md":
+        labels = re.findall(rf"\[([^\]]+)\]\(releases/{re.escape(version)}/\)", text)
+    else:
+        base = "https://github.com/eg5or/northwake/releases/tag/"
+        tags = re.findall(rf'<a\b[^>]*href="({re.escape(base)}[^"]+)"[^>]*>([^<]*)', text)
+        labels = [label for url, label in tags if url == base + "v" + version]
+    if len(labels) != 1 or re.findall(r"\d+\.\d+\.\d+", labels[0]) != [version]:
+        raise ValueError(f"Stale shared release link in {path}")
 
 
 def device_links(versions, path):
@@ -80,7 +139,7 @@ def verify_file(path, sums):
     """Hash the chosen archive without opening it as a package or executing it."""
     expected = sums.get(path.name)
     if expected is None:
-        raise ValueError("File name is not in this checkout's release manifest")
+        raise ValueError("File name is not in the selected release manifest")
     try:
         if not path.is_file():
             raise ValueError(f"Expected a local archive named {path.name}")
@@ -119,13 +178,25 @@ if __name__ == "__main__":
     parser.add_argument("--online", action="store_true", help="Compare GitHub release metadata")
     parser.add_argument("--file", type=Path, action="append", default=[], metavar="ARCHIVE",
                         help="Verify a local file against the current manifest. Repeat for more files.")
+    parser.add_argument("--snapshot", metavar="X.Y.Z",
+                        help="Check a specific shared release instead of the current downloads")
     args = parser.parse_args()
-    versions, sums = catalog(
-        (DIRECTORY / "README.md").read_text(encoding="utf-8"),
-        (DIRECTORY / "SHA256SUMS").read_text(encoding="utf-8"),
-    )
-    for file in ("README.md", "README.ru.md", "docs/index.html", "docs/ru/index.html"):
-        device_links(versions, DIRECTORY.parent / file)
+    try:
+        if args.snapshot is not None:
+            versions, sums = snapshot_catalog(DIRECTORY, args.snapshot)
+        else:
+            versions, sums = catalog(
+                (DIRECTORY / "README.md").read_text(encoding="utf-8"),
+                (DIRECTORY / "SHA256SUMS").read_text(encoding="utf-8"),
+            )
+            shared = snapshot_links(versions, DIRECTORY)
+            if set(versions.values()) == {shared} and snapshot_catalog(DIRECTORY, shared)[1] != sums:
+                raise ValueError("Current and versioned checksum lists disagree")
+            for file in ("README.md", "README.ru.md", "docs/index.html", "docs/ru/index.html"):
+                device_links(versions, DIRECTORY.parent / file)
+                overview_link(shared, DIRECTORY.parent / file)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
     if args.online:
         remote = published(versions)
         diff = {name for name in sums.keys() | remote.keys() if sums.get(name) != remote.get(name)}

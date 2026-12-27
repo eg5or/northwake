@@ -40,23 +40,97 @@ class ReleaseTests(unittest.TestCase):
     def test_catalog_requires_unique_complete_entries(self):
         lines = MANIFEST.splitlines()
         for bad in (MANIFEST + "\n" + lines[0], MANIFEST.replace("Northwake.app.zip", "other.zip"),
-                    MANIFEST.replace("Northwake.app.zip", "../Northwake.app.zip")):
+                    MANIFEST.replace("Northwake.app.zip", "../Northwake.app.zip"),
+                    MANIFEST.replace("-iOS-Unsigned.app.zip", "-other.app.zip")):
             with self.assertRaises(ValueError):
                 CHECK["catalog"](TABLE, bad)
+        with self.assertRaisesRegex(ValueError, "Expected file"):
+            CHECK["catalog"](TABLE.replace("-iOS-Unsigned.app.zip", "-other.app.zip"), MANIFEST)
+
+    def test_shared_snapshot_and_independent_client_updates(self):
+        versions, _ = CHECK["catalog"](TABLE, MANIFEST)
+        directory = ROOT / "releases"
+        shared = CHECK["snapshot_links"](versions, directory)
+        with tempfile.TemporaryDirectory() as folder:
+            copy = Path(folder)
+            (copy / shared).mkdir()
+            (copy / "README.md").write_text(TABLE, encoding="utf-8")
+            notes = (directory / shared / "README.md").read_text(encoding="utf-8")
+            page = copy / shared / "README.md"
+            page.write_text(notes, encoding="utf-8")
+            newer = dict(versions, android="999.0.0")
+            self.assertEqual(CHECK["snapshot_links"](newer, copy), shared)
+            with self.assertRaisesRegex(ValueError, "predates"):
+                CHECK["snapshot_links"](dict(versions, android="0.0.0"), copy)
+            with self.assertRaisesRegex(ValueError, "Missing snapshot"):
+                CHECK["snapshot_links"](dict.fromkeys(versions, "999.0.0"), copy)
+            page.write_text(notes.replace(f"android/releases/tag/v{shared}",
+                                          "android/releases/tag/v0.0.0", 1), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Stale client links"):
+                CHECK["snapshot_links"](versions, copy)
+
+    def test_snapshot_rejects_bad_names_missing_and_mislabeled_lists(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ("", "0.1", "v0.1.3", "../0.1.3", "0.1.3/extra", "0.1.9"):
+                with self.assertRaises(ValueError):
+                    CHECK["snapshot_catalog"](root, name)
+            (root / "999.0.0").mkdir()
+            (root / "999.0.0/SHA256SUMS").write_text(MANIFEST, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "mismatched"):
+                CHECK["snapshot_catalog"](root, "999.0.0")
+
+    def test_mac_archive_with_reused_name_requires_the_right_snapshot(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            archive = root / "Northwake.app.zip"
+            archive.write_bytes(b"first build")
+            for version, data in [("1.0.0", b"first build"), ("1.0.1", b"new build")]:
+                (root / version).mkdir()
+                lines = [hashlib.sha256(data).hexdigest() + "  " + pattern.format(version)
+                         for _, pattern in CHECK["ROWS"].values()]
+                (root / version / "SHA256SUMS").write_text("\n".join(lines), encoding="utf-8")
+            _, first = CHECK["snapshot_catalog"](root, "1.0.0")
+            _, newer = CHECK["snapshot_catalog"](root, "1.0.1")
+            CHECK["verify_file"](archive, first)
+            with self.assertRaisesRegex(ValueError, "mismatch"):
+                CHECK["verify_file"](archive, newer)
+
+    def test_all_archived_checksum_lists(self):
+        directory = ROOT / "releases"
+        for manifest in directory.glob("*/SHA256SUMS"):
+            version = manifest.parent.name
+            with self.subTest(version=version):
+                versions, entries = CHECK["snapshot_catalog"](directory, version)
+                self.assertEqual(set(versions), {"macos", "ios", "android"})
+                self.assertTrue(all(v == version for v in versions.values()))
+                self.assertEqual(len(entries), len(manifest.read_text(encoding="utf-8").splitlines()))
 
     def test_localized_links_and_labels(self):
         versions, _ = CHECK["catalog"](TABLE, MANIFEST)
+        shared = CHECK["snapshot_links"](versions, ROOT / "releases")
         with tempfile.TemporaryDirectory() as folder:
             for name in ("README.md", "README.ru.md", "docs/index.html", "docs/ru/index.html"):
                 path = ROOT / name
                 CHECK["device_links"](versions, path)
+                CHECK["overview_link"](shared, path)
                 data = path.read_text(encoding="utf-8")
                 temp = Path(folder) / path.name
+                overview = (f"releases/{shared}/" if path.suffix == ".md"
+                            else f"northwake/releases/tag/v{shared}")
+                temp.write_text(data.replace(overview, "missing"), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "Stale shared"):
+                    CHECK["overview_link"](shared, temp)
                 for app, version in versions.items():
                     url = f"https://github.com/eg5or/northwake-{app}/releases/tag/v{version}"
+                    # Corrupt only this row, even when all clients share a version.
+                    row = next(line for line in data.splitlines() if url in line)
+                    wrong_label = row.replace(version, version + "0").replace("/v" + version + "0", "/v" + version)
+                    self.assertNotEqual(wrong_label, row)
+                    self.assertIn(url, wrong_label)
                     for broken in (data.replace(url, url + "0"),
                                    data.replace(url, "https://example.invalid/"),
-                                   data.replace(version, version + "0").replace("/v" + version + "0", "/v" + version)):
+                                   data.replace(row, wrong_label, 1)):
                         with self.subTest(page=name, client=app):
                             temp.write_text(broken, encoding="utf-8")
                             with self.assertRaises(ValueError):

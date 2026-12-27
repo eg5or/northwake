@@ -2,6 +2,10 @@
 
 Use a test subscription. Keep a second way to reach the internet. Verify the installer against the published archive checksum before use. Do not disable system security features. If macOS blocks an archive, build the published source with Xcode.
 
+From a trusted checkout, `python3 scripts/check-releases.py` checks the current release tables, both website languages and the list of archive names. Use `--file PATH` to verify your local archive. For a previous common release add `--snapshot 0.1.3`, replacing the version as needed. [More examples](releases/README.md).
+
+The [release checks](.github/workflows/release-checks.yml) run offline tests on pushes and pull requests. A manual run also compares the current lists with the public GitHub release metadata. Neither check installs an app.
+
 ## A reproducible report
 
 - Client version, OS, CPU family and number of configured nodes
@@ -47,9 +51,11 @@ For iOS 0.1.4, [sign both targets](https://github.com/eg5or/northwake-ios/tree/v
 
 ### Android and TV
 
-In 0.1.3, use two fixed test profiles A and B with distinguishable exits. Keep a second way to get online. Record the saved choice, the active server and the result of a request to a service you control separately.
+In [Android 0.1.4](https://github.com/eg5or/northwake-android/releases/tag/v0.1.4), use two fixed test profiles A and B with distinguishable exits. Keep a second way to get online. Record the saved choice, the active server and the result of a request to a service you control separately.
 
-1. Connect to A and switch to B. Reopen the app and check that B is selected. Repeat near a network change. Once B is active, watch for a delayed return to A.
+In the Android repository, use the synthetic service tests in `Scripts/service-tests` to inspect the startup request. Check that `ACTION_START` carries only a one-time UUID. Simulate a missing, expired or reused ID. Verify that none of those IDs starts a tunnel and that a fresh request still works.
+
+1. With the VPN off, connect to A and check the route. If the startup request expired, open the app and connect again. Switch to B. Reopen the app and check that B is selected. Repeat near a network change. Once B is active, watch for a delayed return to A.
 2. Pause the VPN, choose A and verify it stays paused. Resume it explicitly and check the route through A.
 3. If you have a test profile that the engine rejects at startup, try switching to it from A. Check whether the app keeps A selected and whether the service restores traffic through A. Record any failure to restore. An unreachable server can still pass local startup, so a failed web request alone does not exercise this case.
 
@@ -67,9 +73,12 @@ Use a disposable local account or a test device. Pin a working server and turn o
 
 ## Как проверить тестовые сборки
 
+Из доверенной копии репозитория запусти `python3 scripts/check-releases.py --file ПУТЬ`. Для предыдущего общего выпуска добавь параметр с его версией, например `--snapshot 0.1.3`. Это важно для Mac, где разные сборки имеют одинаковые имена файлов. [Примеры проверки](releases/README.md#как-проверить-один-архив).
+
 Используй тестовую подписку и оставь запасной способ выйти в интернет. Сравни три вещи — сохранённый выбор, активный сервер и фактический маршрут запроса до своего тестового сервиса.
 
-- На **Android и Android TV** подключись к A, выбери B и проверь, что после смены сети клиент не вернулся к A. На паузе выбери A. Ядро должно запуститься только после возобновления VPN. Если есть профиль, который ядро отклоняет при запуске, попробуй переключиться на него. Запиши отдельно, остался ли выбран A и восстановился ли через него трафик. Недоступность сайта сама по себе не означает ошибку запуска.
+- На **Android и Android TV** проверь запуск версии 0.1.4 при выключенном VPN. Если служба не успела получить конфигурацию до завершения процесса или истечения срока запроса, открой приложение и подключись заново. В тестах `Scripts/service-tests` репозитория Android проверь, что просроченный и повторно предъявленный идентификаторы не запускают туннель.
+- Подключись к A, выбери B и проверь, что после смены сети клиент не вернулся к A. На паузе выбери A. Ядро должно запуститься только после возобновления VPN. Если есть профиль, который ядро отклоняет при запуске, попробуй переключиться на него. Запиши отдельно, остался ли выбран A и восстановился ли через него трафик. Недоступность сайта сама по себе не означает ошибку запуска.
 - Для **iPhone или iPad** [подпиши приложение и расширение версии 0.1.4](https://github.com/eg5or/northwake-ios/tree/v0.1.4#signing-for-an-iphone-or-ipad). При отключённом VPN нажми на A. Выбор должен сохраниться сразу. Подключись к B через меню. Проверь, что B сохранён только после подтверждения. Сверь маршрут. Повтори со сменой участника активной ручной группы.
 - При активном A попробуй применить правило или DNS с пропавшим сервером. Проверь, что выбран A и трафик идёт через него. Смени сеть и замерь время восстановления. Удерживай щит для отмены в момент завершения подключения. Убедись, что новая попытка не началась и после отключения VPN не включился при пробуждении.
 - Проверь копирование и отправку синтетического журнала с вымышленным адресом и ключом. Фильтр может пропустить данные. Не отправляй исходный журнал.

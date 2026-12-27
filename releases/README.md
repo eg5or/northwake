@@ -8,15 +8,17 @@ These developer previews ship separately for each platform. Use a disposable tes
 |---|---|---|---|
 | macOS 14+ · Apple Silicon | [0.1.4](https://github.com/eg5or/northwake-macos/releases/tag/v0.1.4) | `Northwake.app.zip` | Ad hoc signature. No Apple notarization. TUN requires administrator approval. |
 | macOS 14+ · Intel | [0.1.4](https://github.com/eg5or/northwake-macos/releases/tag/v0.1.4) | `Northwake-x86_64.app.zip` | Same signing limits. Cross-compiled. |
-| Android and TV 7+ | [0.1.3](https://github.com/eg5or/northwake-android/releases/tag/v0.1.3) | `Northwake-0.1.3-android-debug.apk` | Development key. A change of key can prevent an in-place update. |
+| Android and TV 7+ | [0.1.4](https://github.com/eg5or/northwake-android/releases/tag/v0.1.4) | `Northwake-0.1.4-android-debug.apk` | Development key. A change of key can prevent an in-place update. |
 | iOS Simulator | [0.1.4](https://github.com/eg5or/northwake-ios/releases/tag/v0.1.4) | `Northwake-0.1.4-iOS-Simulator.app.zip` | Interface preview only. |
 | iPhone and iPad 17+ | [0.1.4](https://github.com/eg5or/northwake-ios/tree/v0.1.4#signing-for-an-iphone-or-ipad) | `Northwake-0.1.4-iOS-Unsigned.app.zip` | For inspection only. Build and sign both targets in Xcode to install on a device. |
 
-[Current SHA-256 checksums](SHA256SUMS) · [0.1.3 snapshot](0.1.3/) · [0.1.2 snapshot](0.1.2/) · [0.1.1 snapshot](0.1.1/)
+[Current SHA-256 checksums](SHA256SUMS) · [0.1.4 snapshot](0.1.4/) · [0.1.3 snapshot](0.1.3/) · [0.1.2 snapshot](0.1.2/) · [0.1.1 snapshot](0.1.1/)
 
 On macOS run `shasum -a 256 Northwake.app.zip` with the exact file name you downloaded. Compare the full value against the corresponding line above. Stop if it differs. A checksum verifies the bytes against a published list. It does not establish an independent security audit.
 
 To compare a single archive offline from a trusted checkout of this repository, run `python3 scripts/check-releases.py --file ~/Downloads/Northwake.app.zip`. Use the original release filename. The check reads the archive locally without extracting or installing it. A match only confirms the bytes listed in this checkout.
+
+The Mac archive keeps the same name across releases. To check a previous build, choose its exact version, for example `python3 scripts/check-releases.py --snapshot 0.1.3 --file ~/Downloads/Northwake.app.zip`. Only versions listed as snapshots above are available. Add `--online` to compare the list with GitHub release metadata without downloading any builds.
 
 ### Mac
 
@@ -32,15 +34,21 @@ On a fresh start the extension rechecks the profile before starting the engine. 
 
 ### Android and TV
 
-[Version 0.1.3](https://github.com/eg5or/northwake-android/releases/tag/v0.1.3) waits for the VPN service to apply a switch before saving the new server. If startup fails, the service tries to restore the previous profile. A delayed reconnect for the old server is cancelled when switching. While paused, the service records the choice without starting the engine. [Test a switch](../TESTING.md#android-and-tv).
+[Version 0.1.4](https://github.com/eg5or/northwake-android/releases/tag/v0.1.4) keeps the pending startup configuration in the app process. The start intent carries a single-use request ID. If the process ends or the request expires before the VPN service retrieves it, open the app and connect again.
 
-## Что изменилось на Android и Android TV в версии 0.1.3
+During a live switch the app waits for the service to apply the profile before saving the new choice. Recovery can interrupt traffic. [Check startup and switching](../TESTING.md#android-and-tv).
 
-При работающем VPN приложение сохраняет выбор сервера после подтверждения от службы VPN. Если новый профиль не запустился, служба пробует вернуть прежний. При переключении отменяется отложенная попытка восстановить старое соединение. На паузе меняется только профиль, ядро не запускается. Используй отладочный APK на тестовом устройстве.
+## Что изменилось на Android и Android TV в версии 0.1.4
+
+При запуске Android передаёт службе VPN команду с одноразовым идентификатором. Служба забирает конфигурацию из памяти приложения. Если процесс завершился или срок запроса истёк до получения конфигурации, открой приложение и подключись снова.
+
+При смене сервера клиент сохраняет выбор после подтверждения от службы VPN. Во время восстановления возможен перерыв связи. [Как проверить запуск и переключение](../TESTING.md#ru).
 
 ## Как проверить один архив
 
 Из корня доверенной копии этого репозитория запусти `python3 scripts/check-releases.py --file ~/Downloads/Northwake.app.zip`. Подставь нужный путь и сохрани исходное имя файла. Проверка сверит SHA-256 с локальным списком без сети, распаковки и установки. Если сумма отличается, остановись и сверь версию. Совпадение не заменяет проверку подписи разработчика.
+
+Имя архива для Mac не меняется между выпусками. Для старой сборки укажи её версию, например `python3 scripts/check-releases.py --snapshot 0.1.3 --file ~/Downloads/Northwake.app.zip`. Доступны версии из списка снимков выше. С параметром `--online` скрипт также сверит список с метаданными выпусков GitHub без скачивания сборок.
 
 ## Что изменилось на Mac в версии 0.1.4
 
