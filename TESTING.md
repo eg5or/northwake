@@ -13,6 +13,8 @@ Use a test subscription. Keep a second way to reach the internet. Verify the ins
 
 Start with a working connection. Put the device to sleep for one minute. Change networks or let Wi-Fi reconnect slowly. After waking, time the first successful HTTPS request to a service you control. Check a routed and an intentionally bypassed destination. Repeat with manual disconnect before sleep. The tunnel should stay down after a deliberate disconnect.
 
+On [Mac 0.1.3](https://github.com/eg5or/northwake-macos/releases/tag/v0.1.3) try two passes, first with external wake checks disabled, then with them enabled if you consent to requests to Apple and Cloudflare. Let Wi-Fi take longer than 15 seconds to rejoin. Record when the interface returns, when requests work again, whether the server changes and whether manual intervention was needed. Repeat while switching to another network during wake. Leave addresses and provider details out of the report.
+
 ### CPU
 
 Measure in the same room and on the same connection. Keep the provider, server, route rules, window size and workload constant. Wait for launch and probes to settle. Record at least three intervals of 30 seconds with the window open, hidden and open with live counters paused. Measure the main process, core and helper separately. Record both directions of background traffic. State whether 100% is one logical core. Compare like-for-like runs and report variation.
@@ -37,6 +39,6 @@ On a phone, change the redirect port and trigger an automatic refresh. The exist
 
 ### Login
 
-Use a disposable local account or a test device. Pin a working server and turn on start in menu bar and launch at login. Test once with Wi-Fi initially unavailable, then with the pinned node missing. A different node must never silently replace the pin.
+Use a disposable local account or a test device. Pin a working server and turn on start in menu bar and launch at login. Test once with Wi-Fi initially unavailable, then with the pinned node missing. A different node must never silently replace the pin. On Mac 0.1.3, try cancelling the wait in the menu or widget before Wi-Fi returns. Check that the client stays disconnected and that a window you deliberately opened remains visible.
 
 [Share a redacted result](https://github.com/eg5or/northwake/discussions). Do not upload a profile, QR code, hostnames, addresses, subscription link, unedited screenshots or raw logs.

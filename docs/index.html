@@ -155,10 +155,15 @@
         </details>
         <details id="redirects">
           <summary>Why did a subscription update pause?</summary>
-          <p>Version 0.1.2 asks before sending your link to a new HTTPS host or port. The new host could receive the key in that link. Verify the destination with your provider, then open the warning next to your subscription. The previous list stays available. See how to review or revoke permissions on <a href="https://github.com/eg5or/northwake-macos/tree/v0.1.2#when-a-provider-redirects-an-update">Mac</a>, <a href="https://github.com/eg5or/northwake-ios/tree/v0.1.2#subscription-redirects">iPhone and iPad</a> or <a href="https://github.com/eg5or/northwake-android/tree/v0.1.2#when-an-update-asks-for-another-address">Android and TV</a>.</p>
+          <p>Since 0.1.2, Northwake asks before sending your link to a new HTTPS host or port. The new host could receive the key in that link. Verify the destination with your provider, then open the warning next to your subscription. The previous list stays available. See how to review or revoke permissions on <a href="https://github.com/eg5or/northwake-macos/tree/v0.1.3#when-a-provider-redirects-an-update">Mac</a>, <a href="https://github.com/eg5or/northwake-ios/tree/v0.1.2#subscription-redirects">iPhone and iPad</a> or <a href="https://github.com/eg5or/northwake-android/tree/v0.1.2#when-an-update-asks-for-another-address">Android and TV</a>.</p>
+        </details>
+        <details id="startup">
+          <summary>How do I connect to a specific server at login on Mac?</summary>
+          <p>Select your server. In Northwake settings, pin the selection and enable auto-connect and menu bar startup. Enable Launch at login under General. Northwake waits for the network for up to two minutes. Cancel the wait in the menu or widget. If the pinned server disappears, choose a new one in settings.</p>
         </details>
         <details id="recovery">
           <summary>What happens after sleep on Mac?</summary>
+          <p><a href="https://github.com/eg5or/northwake-macos/releases/tag/v0.1.3">Preview 0.1.3</a> waits for a physical interface, combines repeated Wi-Fi notifications and discards results from the previous network. These changes have been tested with simulated network events. We still need reports from Macs waking with a live tunnel.</p>
           <p>The optional TUN check is off by default. When enabled, it sends HTTPS requests to Apple and Cloudflare after wake or network recovery. Both may see your IP address. If neither responds in two rounds, automatic recovery can reconnect once to the same server. An unexpected response such as a Wi-Fi login page does not trigger a restart on its own.</p>
         </details>
         <details>

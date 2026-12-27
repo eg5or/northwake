@@ -17,12 +17,12 @@ Open-source VPN clients for a Mac that sleeps, a phone that switches networks an
 
 ## Where does my subscription key go?
 
-[Preview 0.1.2](releases/) pauses when a provider redirects your subscription to a different HTTPS host or port. You can check the address with your provider while the previous list remains available. Review the [data flow](PRIVACY.md) and try the [redirect test](TESTING.md#subscription-refresh) with a disposable profile.
+Each client starting with [preview 0.1.2](releases/0.1.2/) pauses when a provider redirects your subscription to a different HTTPS host or port. You can check the address with your provider while the previous list remains available. Review the [data flow](PRIVACY.md) and try the [redirect test](TESTING.md#subscription-refresh) with a disposable profile.
 
 ## Three things to try
 
 1. **Keep a startup server on Mac.** Select a node, enable auto-connect, then choose *Pin selected server*. Try another exit for a session. The next launch still uses your pin. If the pinned ID disappears, the client leaves the VPN disconnected.
-2. **Check a connection after sleep.** The optional Mac TUN check tests two HTTPS endpoints. After two failed rounds Northwake tries one reconnect. The mobile clients respond to network changes. [Here is how to reproduce a handover](TESTING.md).
+2. **Check a connection after sleep.** [Mac 0.1.3](https://github.com/eg5or/northwake-macos/releases/tag/v0.1.3) waits for the physical interface and discards results from an old network. The optional Mac TUN check tests two HTTPS endpoints. After two failed rounds Northwake tries one reconnect. The mobile clients respond to network changes. [Here is how to reproduce a handover](TESTING.md).
 3. **Run quietly.** On Mac, use *Settings → Northwake* to launch in the menu bar and pause live counters. Enable *Launch at login* in General separately.
 
 ## Test in public, keep credentials private
