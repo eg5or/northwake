@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/northwake.png" width="116" alt="Northwake"></p>
 <h1 align="center">Northwake</h1>
-<p align="center"><a href="README.md">English</a> · <a href="https://eg5or.github.io/northwake/ru/">Выбрать сборку</a> · <a href="releases/0.1.1/">Сборки 0.1.1 и SHA-256</a> · <a href="https://github.com/eg5or/northwake/discussions">Обсуждения</a> · <a href="TESTING.md">Как тестировать</a> · <a href="PRIVACY.md">Приватность</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="https://eg5or.github.io/northwake/ru/">Выбрать сборку</a> · <a href="releases/">Сборки и SHA-256</a> · <a href="https://github.com/eg5or/northwake/discussions">Обсуждения</a> · <a href="TESTING.md">Как тестировать</a> · <a href="PRIVACY.md">Приватность</a></p>
 
 Открытые VPN-клиенты для ноутбука, телефона и телевизора. Вставь ссылку подписки целиком и выбери сервер. Подписку и доступ к сети предоставляет твой оператор VPN. Учётной записи Northwake нет.
 

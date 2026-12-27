@@ -153,6 +153,10 @@
           <summary>Can I install the iPhone build directly?</summary>
           <p>No. You need a Mac with Xcode and an Apple Developer team that can sign both the app and its tunnel extension with Network Extensions and App Groups. <a href="https://github.com/eg5or/northwake-ios#signing-for-an-iphone-or-ipad">Signing guide <svg aria-hidden="true" class="i i-out" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5H19V18"/></svg></a></p>
         </details>
+        <details id="redirects">
+          <summary>Why did a subscription update pause on my Mac?</summary>
+          <p>Northwake 0.1.2 asks before sending your subscription link to another HTTPS host or port. Check the address with your provider, then click the warning next to your subscription to review it. The previous list stays available. To wait for an active TUN before background requests, see <a href="https://github.com/eg5or/northwake-macos/tree/v0.1.2#when-a-provider-redirects-an-update">subscription settings</a>. Routing rules still apply.</p>
+        </details>
         <details id="recovery">
           <summary>What happens after sleep on Mac?</summary>
           <p>The optional TUN check is off by default. When enabled, it sends HTTPS requests to Apple and Cloudflare after wake or network recovery. Both may see your IP address. If neither responds in two rounds, automatic recovery can reconnect once to the same server. An unexpected response such as a Wi-Fi login page does not trigger a restart on its own.</p>

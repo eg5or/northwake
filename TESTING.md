@@ -17,6 +17,12 @@ Start with a working connection. Put the device to sleep for one minute. Change 
 
 Measure in the same room and on the same connection. Keep the provider, server, route rules, window size and workload constant. Wait for launch and probes to settle. Record at least three intervals of 30 seconds with the window open, hidden and open with live counters paused. Measure the main process, core and helper separately. Record both directions of background traffic. State whether 100% is one logical core. Compare like-for-like runs and report variation.
 
+### Subscription refresh on a Mac
+
+Use a synthetic profile. On a test server under your control, change its response to a redirect to a new HTTPS address. Decline the redirect first. Verify that the list and selection still work, and that the second host received nothing. Approve once, refresh again and then revoke approval in Sources. Check that the next refresh pauses. Keep test URLs and request logs private.
+
+If you enable the option to wait for TUN, start without a tunnel. Time the first automatic subscription request after the connection becomes ready. Repeat after manually disconnecting. Manual updates remain available in either case.
+
 ### Login
 
 Use a disposable local account or a test device. Pin a working server and turn on start in menu bar and launch at login. Test once with Wi-Fi initially unavailable, then with the pinned node missing. A different node must never silently replace the pin.
