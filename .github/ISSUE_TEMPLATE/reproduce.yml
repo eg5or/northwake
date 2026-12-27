@@ -1,0 +1,48 @@
+name: Reproducible client issue
+description: Help isolate a network, import or performance issue using test data only.
+title: "[Client] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report will be public. Never paste subscription URLs, QR codes, hostnames, raw logs or credentials. Use only a synthetic test profile. Report vulnerabilities privately if the repository offers private reporting.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Device
+      options:
+        - Mac with Apple Silicon
+        - Mac with Intel
+        - iPhone or iPad
+        - Android
+        - Android TV
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: OS and Northwake versions
+      placeholder: "e.g. macOS 15.5, Northwake 0.1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps and expected outcome
+      description: Include connection mode, whether Wi-Fi changed and whether the window was visible. For CPU reports include the sample interval and background traffic.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed result
+      description: No raw logs. Please redact identifying information.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before publishing
+      options:
+        - label: I removed credentials, addresses, device IDs and identifying details.
+          required: true
