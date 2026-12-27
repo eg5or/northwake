@@ -38,11 +38,12 @@ On Mac, if you enable the option to wait for TUN, start without a tunnel. Time t
 
 ### iPhone and iPad
 
-Use a provisioned test device for VPN tests. The simulator is for the interface only. In a manual group, select a node other than the first one. Reorder the test list, refresh and check the same member is selected. Remove that member from the test feed. Check that the app does not connect through a different member on launch. A dynamic group is expected to change members.
+For iOS 0.1.4, [sign both targets](https://github.com/eg5or/northwake-ios/tree/v0.1.4#signing-for-an-iphone-or-ipad) and use a test device. The simulator covers the interface only. VPN testing with a signed build on a device is still pending.
 
-Set an explicit route and a DNS resolver to use a test server. Remove the server and try applying the changes. Check for an error and verify the previous tunnel still carries the test traffic. Use a disposable marker in a synthetic log and inspect the copied text and shared output for the marker before sharing any findings.
-
-For iOS 0.1.3, try a change that needs different routes. Compare the selected node, the server shown as active and the observed route to a test service you control. Try a rejected configuration, a slow Wi-Fi to cellular handoff and a deliberate disconnect during the switch. Confirm the next wake cannot select the cancelled profile. Time how long recovery takes. A running engine alone does not establish that traffic reached its intended destination.
+1. With VPN off, tap A and verify the choice is saved immediately. Use **Connect** in B’s menu. Check that B is saved only after confirmation. Compare the active server with the route to a test service you control.
+2. Switch back to A, then try a profile with a missing route or DNS target. Check that the warning leaves A selected and traffic on A. Repeat with a manual group. Switch members, refresh a reordered list and remove the selected member. Check that the next launch does not choose another member silently.
+3. Hold the shield to cancel as a connection attempt ends. Verify no new connection starts. Try a slow Wi-Fi to cellular handoff and a switch requiring new routes. Record time to recovery and any need to reconnect manually. After disconnecting, check that wake leaves VPN off.
+4. Use synthetic log entries with a disposable address and token. Check both Copy and Share previews for missed details. Keep the original logs private.
 
 ### Android and TV
 
@@ -69,7 +70,9 @@ Use a disposable local account or a test device. Pin a working server and turn o
 Используй тестовую подписку и оставь запасной способ выйти в интернет. Сравни три вещи — сохранённый выбор, активный сервер и фактический маршрут запроса до своего тестового сервиса.
 
 - На **Android и Android TV** подключись к A, выбери B и проверь, что после смены сети клиент не вернулся к A. На паузе выбери A. Ядро должно запуститься только после возобновления VPN. Если есть профиль, который ядро отклоняет при запуске, попробуй переключиться на него. Запиши отдельно, остался ли выбран A и восстановился ли через него трафик. Недоступность сайта сама по себе не означает ошибку запуска.
-- На **iPhone или iPad** с подписанным приложением и расширением смени сервер и перейди с Wi-Fi на мобильную сеть. Повтори проверку с ручным отключением в процессе переключения. Проверь, что отменённый профиль не включился после пробуждения.
+- Для **iPhone или iPad** [подпиши приложение и расширение версии 0.1.4](https://github.com/eg5or/northwake-ios/tree/v0.1.4#signing-for-an-iphone-or-ipad). При отключённом VPN нажми на A. Выбор должен сохраниться сразу. Подключись к B через меню. Проверь, что B сохранён только после подтверждения. Сверь маршрут. Повтори со сменой участника активной ручной группы.
+- При активном A попробуй применить правило или DNS с пропавшим сервером. Проверь, что выбран A и трафик идёт через него. Смени сеть и замерь время восстановления. Удерживай щит для отмены в момент завершения подключения. Убедись, что новая попытка не началась и после отключения VPN не включился при пробуждении.
+- Проверь копирование и отправку синтетического журнала с вымышленным адресом и ключом. Фильтр может пропустить данные. Не отправляй исходный журнал.
 - На **Mac 0.1.4** подключись к A. Выдели B стрелками без нажатия Return. Проверь, что после повторного запуска выбран A. Включи автоподключение, закрепи A для входа в систему, переключись с A на B и проверь маршрут через B. Для входа должен остаться A.
 - Вернись на A. Нажми B и сразу снова A. Проверь, что сохранён и активен A и запрос идёт через него. Повтори в TUN и через системный прокси с приложением, которое его использует. Затем измени правило, чтобы потребовался перезапуск ядра, и смени сервер. При сбое автоматический возврат не гарантирован. Запиши, пришлось ли подключаться вручную.
 - Пока работает A, добавь активное правило с выходом через тестовый сервер C. Удали C из тестовой подписки, обнови список и убедись, что правило всё ещё ссылается на него. Попробуй подключиться к B. Ожидается предупреждение до замены конфигурации. Проверь, что A остался выбран и через него идёт трафик. Восстанови правило.

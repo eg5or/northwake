@@ -9,7 +9,7 @@
 | Устройство | Сборки и код | Что учесть |
 |---|---|---|
 | Mac с macOS 14+ | [0.1.4 · Apple Silicon и Intel](https://github.com/eg5or/northwake-macos/releases/tag/v0.1.4) · [Код](https://github.com/eg5or/northwake-macos) | Подпись ad hoc без нотариального заверения Apple. Для TUN нужен системный помощник и подтверждение администратора. |
-| iPhone и iPad с версией 17+ | [0.1.3 · Симулятор и архив](https://github.com/eg5or/northwake-ios/releases/tag/v0.1.3) · [Код](https://github.com/eg5or/northwake-ios) | Для устройства нужна [подпись приложения и VPN-расширения](https://github.com/eg5or/northwake-ios/tree/v0.1.3#signing-for-an-iphone-or-ipad). Архив Unsigned напрямую на телефон не устанавливается. |
+| iPhone и iPad с версией 17+ | [0.1.4 · Симулятор и архив без подписи](https://github.com/eg5or/northwake-ios/releases/tag/v0.1.4) · [Код](https://github.com/eg5or/northwake-ios) | Для устройства нужна [подпись приложения и VPN-расширения](https://github.com/eg5or/northwake-ios/tree/v0.1.4#signing-for-an-iphone-or-ipad). Архив Unsigned напрямую на телефон не устанавливается. |
 | Android и Android TV с версии 7 | [0.1.3 · Тестовый APK](https://github.com/eg5or/northwake-android/releases/tag/v0.1.3) · [Код](https://github.com/eg5or/northwake-android) | Отладочная сборка для ARM64, ARMv7 и x86_64. |
 
 ### Что проверить на Android и Android TV
@@ -18,7 +18,7 @@
 
 ### Что проверить на iPhone и iPad
 
-При смене сервера приложение сверяет ответ VPN-расширения с конкретным запросом. Перейди с Wi-Fi на мобильную сеть и проверь активный сервер. Обновление отдельной подписки теперь можно отменить.
+При отключённом VPN нажатие на строку сразу сохраняет выбор. При подключении через меню или смене сервера на ходу приложение ждёт, пока расширение подтвердит нужный сервер и версию профиля. [Проверь также смену участника активной ручной группы](TESTING.md#ru).
 
 ### Что попробовать на Mac
 

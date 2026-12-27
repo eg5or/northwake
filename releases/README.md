@@ -9,8 +9,8 @@ These developer previews ship separately for each platform. Use a disposable tes
 | macOS 14+ · Apple Silicon | [0.1.4](https://github.com/eg5or/northwake-macos/releases/tag/v0.1.4) | `Northwake.app.zip` | Ad hoc signature. No Apple notarization. TUN requires administrator approval. |
 | macOS 14+ · Intel | [0.1.4](https://github.com/eg5or/northwake-macos/releases/tag/v0.1.4) | `Northwake-x86_64.app.zip` | Same signing limits. Cross-compiled. |
 | Android and TV 7+ | [0.1.3](https://github.com/eg5or/northwake-android/releases/tag/v0.1.3) | `Northwake-0.1.3-android-debug.apk` | Development key. A change of key can prevent an in-place update. |
-| iOS Simulator | [0.1.3](https://github.com/eg5or/northwake-ios/releases/tag/v0.1.3) | `Northwake-0.1.3-iOS-Simulator.app.zip` | Interface preview only. |
-| iPhone and iPad 17+ | [0.1.3](https://github.com/eg5or/northwake-ios/tree/v0.1.3#signing-for-an-iphone-or-ipad) | Build and sign both targets in Xcode | The unsigned device archive is for inspection only. |
+| iOS Simulator | [0.1.4](https://github.com/eg5or/northwake-ios/releases/tag/v0.1.4) | `Northwake-0.1.4-iOS-Simulator.app.zip` | Interface preview only. |
+| iPhone and iPad 17+ | [0.1.4](https://github.com/eg5or/northwake-ios/tree/v0.1.4#signing-for-an-iphone-or-ipad) | `Northwake-0.1.4-iOS-Unsigned.app.zip` | For inspection only. Build and sign both targets in Xcode to install on a device. |
 
 [Current SHA-256 checksums](SHA256SUMS) · [0.1.3 snapshot](0.1.3/) · [0.1.2 snapshot](0.1.2/) · [0.1.1 snapshot](0.1.1/)
 
@@ -26,7 +26,9 @@ Before replacing the local proxy, Northwake waits for the old process to exit. A
 
 ### iPhone and iPad
 
-[Version 0.1.3](https://github.com/eg5or/northwake-ios/releases/tag/v0.1.3) waits for the tunnel extension to confirm each profile switch, narrows IPv4 route exclusions to referenced exits and adds cancellation for individual subscription updates. A signed device build is required to exercise the tunnel.
+[Version 0.1.4](https://github.com/eg5or/northwake-ios/releases/tag/v0.1.4) saves your choice only after the extension confirms the requested server and profile revision. This applies when you choose **Connect**, switch servers while connected or change the member of an active manual group. A tap while disconnected still selects immediately. Holding the shield to cancel cannot turn into a new connection if the attempt ends during the hold.
+
+On a fresh start the extension rechecks the profile before starting the engine. If restoring the previous routes fails, it retries once. You may still need to reconnect. Log filters can miss private details. Review exports before sharing. [Testing a signed build on a device](../TESTING.md#iphone-and-ipad) is still pending.
 
 ### Android and TV
 
@@ -48,9 +50,11 @@ Before replacing the local proxy, Northwake waits for the old process to exit. A
 
 Перед установкой на Mac сохрани запасной способ доступа к интернету. Для замены системного помощника может понадобиться пароль администратора. [Подробности для Mac](https://github.com/eg5or/northwake-macos/blob/v0.1.4/README.ru.md)
 
-## Что изменилось на iPhone и iPad в версии 0.1.3
+## Что изменилось на iPhone и iPad в версии 0.1.4
 
-Расширение подтверждает смену сервера после запуска ядра с новыми настройками. Можно отменить обновление одной подписки. Для теста VPN на устройстве нужна подпись приложения и расширения в Xcode. [Проверка смены сервера](https://github.com/eg5or/northwake-ios/blob/v0.1.3/README.md#смена-сервера-и-восстановление).
+Клиент сохраняет выбор, когда расширение подтверждает нужный сервер и версию профиля. Это касается подключения через меню, смены сервера на ходу и выбора участника активной ручной группы. При выключенном VPN нажатие на строку сразу сохраняет выбор. Если попытка подключения завершится, пока ты удерживаешь щит для отмены, новое подключение не начнётся.
+
+Перед запуском ядра расширение повторно проверяет профиль. Если вернуть прежние маршруты не удалось, оно повторяет попытку один раз. Иногда понадобится подключиться вручную. Фильтр журнала может пропустить личные данные, поэтому проверь текст перед отправкой. Подписанную сборку на устройстве ещё не проверяли. [Проверка смены сервера](https://github.com/eg5or/northwake-ios/blob/v0.1.4/README.md#смена-сервера-и-восстановление).
 
 ## Выпуск 0.1.2
 

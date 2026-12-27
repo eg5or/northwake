@@ -12,13 +12,13 @@ Open-source VPN clients for a Mac that sleeps, a phone that switches networks an
 | Device | Try it | Source | Current limits |
 |---|---|---|---|
 | Mac · macOS 14+ | [0.1.4 · Apple Silicon and Intel](https://github.com/eg5or/northwake-macos/releases/tag/v0.1.4) | [SwiftUI + Rust](https://github.com/eg5or/northwake-macos) | Ad hoc signatures. No Apple notarization. TUN requires an administrator-approved helper. |
-| iPhone and iPad · 17+ | [0.1.3 · Simulator and build artifacts](https://github.com/eg5or/northwake-ios/releases/tag/v0.1.3) | [SwiftUI + Xray](https://github.com/eg5or/northwake-ios) | The unsigned archive cannot install directly on a phone. [Sign both targets](https://github.com/eg5or/northwake-ios/tree/v0.1.3#signing-for-an-iphone-or-ipad) for real VPN use. |
+| iPhone and iPad · 17+ | [0.1.4 · Simulator and unsigned archive](https://github.com/eg5or/northwake-ios/releases/tag/v0.1.4) | [SwiftUI + Xray](https://github.com/eg5or/northwake-ios) | The unsigned archive cannot install directly on a phone. [Sign both targets](https://github.com/eg5or/northwake-ios/tree/v0.1.4#signing-for-an-iphone-or-ipad) for real VPN use. |
 | Android and Android TV · 7+ | [0.1.3 · Preview APK](https://github.com/eg5or/northwake-android/releases/tag/v0.1.3) | [Kotlin + Rust](https://github.com/eg5or/northwake-android) | Debug builds for test devices. ARM64, ARMv7 and x86_64. |
 
 ## What to try
 
 - **[Android and TV](TESTING.md#android-and-tv)** · Switch servers with VPN active. The app saves the choice once the service applies the change. A switch cancels pending recovery of the old server. If the new profile fails to start, the service tries to restore the previous one. Choosing a profile while paused leaves the engine off.
-- **[iPhone and iPad](TESTING.md#iphone-and-ipad)** · The app matches each switch to the tunnel extension’s reply. Check the active server after a Wi-Fi to cellular handoff. You can also cancel an individual subscription update.
+- **[iPhone and iPad](TESTING.md#iphone-and-ipad)** · Tap a row while disconnected to select it immediately. With **Connect** or a live switch, the app saves a new choice only after the extension confirms the requested server and profile revision. Try changing the member of an active manual group too.
 - **[Mac](TESTING.md#mac-server-switching)** · Switch A → B → A in quick succession. Northwake waits for the core to confirm a switch before saving the server. Arrow keys move the highlight without saving a choice. Try a [slow Wi-Fi reconnect after sleep](TESTING.md#after-sleep) too.
 
 ## Where does my subscription key go?
